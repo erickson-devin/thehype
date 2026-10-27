@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useUI } from '../store/useUI.js'
 import { keyboardOpen } from '../lib/viewport-guard.js'
 import { pickInitialFocus } from '../lib/sheet-focus.js'
+import { pickPageFocus } from '../lib/tv-focus.js'
 
 // Putting the page back after a sheet closes takes up to three goes (see the un-pin below): now,
 // next frame, and once the keyboard's dismiss animation is over. Anything else that wants to
@@ -213,7 +214,10 @@ export default function Modals() {
     for (const [id, el] of [...was]) {
       if (live.has(id)) continue
       was.delete(id)
-      try { if (el && el.isConnected !== false) el.focus() } catch (e) { /* the control is gone */ }
+      try {
+        if (el && el.isConnected !== false) el.focus()
+        else if (useUI.getState().tv && !live.size) pickPageFocus(document.getElementById('app'))?.focus()   // the control is gone: a TV must not be left on body
+      } catch (e) { /* the control is gone */ }
     }
     if (!useUI.getState().tv) return
     const added = sheets.filter(s => !was.has(s.id))
