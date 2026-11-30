@@ -23,4 +23,11 @@ describe('TV ten-foot layout (index.css)', () => {
     expect(root).toMatch(/--sat:max\(27px,/)
     expect(root).toMatch(/--sab:max\(27px,/)
   })
+  it('turns the tab bar into a left rail', () => {
+    const rule = css.match(/html\[data-tv\] #tabbar\{[^}]*\}/)[0]
+    expect(rule).toContain('flex-direction:column')
+    expect(rule).not.toContain('backdrop-filter:saturate')
+    expect(css).toContain('html[data-tv]:has(#tabbar){--tv-rail:152px}')
+    expect(css.indexOf('html[data-tv] #tabbar{')).toBeGreaterThan(css.indexOf('@media (min-width:1000px){'))
+  })
 })

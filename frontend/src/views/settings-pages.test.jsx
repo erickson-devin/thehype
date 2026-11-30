@@ -311,6 +311,7 @@ describe('the pages', () => {
     mount('alerts')
     expect(host.querySelector('.sp-back').textContent).toBe('Settings')
     expect(host.querySelector('.sp-back').hasAttribute('aria-label')).toBe(false)   // its name is the word it shows
+    expect(host.querySelector('.sp-back').hasAttribute('data-back')).toBe(true)   // TV focus starts on the first row, not here
     expect(host.querySelector('.sp-title').textContent).toBe('Timer alerts')
     mount('advanced')
     expect(host.querySelector('.sp-back').textContent).toBe('Workout')

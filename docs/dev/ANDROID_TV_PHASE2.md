@@ -184,6 +184,11 @@ the phone layout.
   `TabBar.jsx` can stay as is.
 - **Scroll margin.** Spatial nav scrolls with `block: 'center'` so a focused row is never under
   a fixed element (rail, RestTimer, SyncBanner, Toast).
+**Status.** Done: centered dialogs, the side rail (CSS, plus spatial-nav zones so Up/Down stay in
+the rail or the page), the scroll margin, the d-pad traps, first-row focus on sub-pages (`[data-back]`
+links are skipped by `pickPageFocus`) and TvHome filling the screen. Still to check per screen: the
+list below, on a real TV.
+
 - **Ten-foot pass per screen.** TvHome (fills a quarter of the screen; header spacing), the
   player at 960×540, Settings and its sub-pages, Home, Plan, Stats, History, Library, Coach.
   Each gets: reachable by D-pad, sensible first focus, Back works, nothing in the outer 5 %.
