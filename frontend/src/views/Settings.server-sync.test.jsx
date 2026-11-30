@@ -110,7 +110,7 @@ describe('Server & sync', () => {
     mocks.unsynced = { owed: true, count: 3 }
     const page = mount(<Settings page="account" />)
     const b = block(page)
-    const status = rowByTitle(b, 'The server refuses this phone')
+    const status = rowByTitle(b, 'The server refuses this device')
     expect(status.textContent).toContain('Last synced: 2 days ago')
     expect(status.textContent).toContain('Not on your server yet: 3 changes')
     act(() => rowByTitle(b, 'Pair again').click())
@@ -120,7 +120,7 @@ describe('Server & sync', () => {
 
     // Sync now reports the outcome, whatever it is.
     await act(async () => { rowByTitle(b, 'Sync now').click() })
-    expect(mocks.toast).toHaveBeenCalledWith('The server refuses this phone')
+    expect(mocks.toast).toHaveBeenCalledWith('The server refuses this device')
   })
 
   // A v1.3.8 phone that lost its pairing, upgraded: both rows said "This phone is not connected to a
@@ -130,7 +130,7 @@ describe('Server & sync', () => {
     const page = mount(<Settings page="account" />)
     const b = block(page)
     expect(rowByTitle(b, 'Server address unknown').textContent).toContain('Signed in as andi')
-    expect([...b.querySelectorAll('.lrow-t')].filter(el => el.textContent === 'This phone is not connected to a server.')).toHaveLength(1)
+    expect([...b.querySelectorAll('.lrow-t')].filter(el => el.textContent === 'This device is not connected to a server.')).toHaveLength(1)
     expect(rowByTitle(b, 'Pair again')).toBeTruthy()
   })
 

@@ -173,7 +173,7 @@ describe('not connected — it says so, and what to do', () => {
     mocks.MOBILE = true
     mocks.sync = sync('auth', { auth: true, pending: true, lastError: { status: 401, code: 'auth' } })
     render()
-    expect(text()).toBe('Your server no longer accepts this phone. Your changes are kept here.')
+    expect(text()).toBe('Your server no longer accepts this device. Your changes are kept here.')
     expect(label()).toBe('Pair again')
     act(() => button().click())
     const sheet = openedConnect()
@@ -185,7 +185,7 @@ describe('not connected — it says so, and what to do', () => {
     mocks.MOBILE = true
     mocks.sync = sync('auth', { auth: true, pending: true, server: null, lastError: { status: 0, code: 'not-paired' } })
     render()
-    expect(text()).toBe('This phone is no longer paired with your server. Your changes are kept here.')
+    expect(text()).toBe('This device is no longer paired with your server. Your changes are kept here.')
     act(() => button().click())
     expect(openedConnect().dataset.url).toBe('')
   })
@@ -220,7 +220,7 @@ describe('no server at all', () => {
     expect(conn()).toBe('')
     const view = connectionView(sync('local', { server: null }), { mobile: true })
     expect(view.banner).toBeNull()
-    expect(view.line).toBe('On this phone only, not connected to a server')
+    expect(view.line).toBe('On this device only, not connected to a server')
     expect(view.action).toBe('connect')
   })
 

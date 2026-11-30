@@ -53,7 +53,7 @@ export function CfAccessSheet({ close, server = '' }) {
   return <>
     <h3>{t('Cloudflare Access')}</h3>
     <div className="muted small" style={{ marginBottom: 14 }}>
-      {t('Only if your server is behind Cloudflare Access: the service token this phone sends with every request to it. Kept in this phone’s secure storage.')}
+      {t('Only if your server is behind Cloudflare Access: the service token this device sends with every request to it. Kept in this device’s secure storage.')}
     </div>
     <input className="input" placeholder={t('Server address (e.g. gym.example.com)')} value={addr} aria-label={t('Server address (e.g. gym.example.com)')}
       onChange={e => setAddr(e.target.value)} autoCapitalize="none" autoCorrect="off" inputMode="url" />
@@ -108,7 +108,7 @@ export function ConnectSheet({ close, initialUrl = '', again = false }) {
     <h3>{again ? t('Pair again') : t('Connect to my server')}</h3>
     <div className="muted small" style={{ marginBottom: 14 }}>
       {again
-        ? t('Open Settings → Account → “Pair the mobile app” on your Hype site in a browser and enter the new code shown there. What this phone kept is merged into your account.')
+        ? t('Open Settings → Account → “Pair the mobile app” on your Hype site in a browser and enter the new code shown there. What this device kept is merged into your account.')
         : t('Open Settings → Account → “Pair the mobile app” on the Hype site you’re already signed into, then enter its address and the code shown there.')}
     </div>
     <input ref={ref} className="input" placeholder={t('Server address (e.g. gym.example.com)')} value={url}
@@ -144,7 +144,7 @@ export default function MobileOnboarding() {
       <div className="muted" style={{ marginBottom: 34 }}>{t('How do you want to use The Hype?')}</div>
       {tv ? <>{connectBtn(true)}<div style={{ height: 10 }} />{localBtn(false)}</> : <>{localBtn(true)}<div style={{ height: 10 }} />{connectBtn(false)}</>}
       <div className="dim small" style={{ marginTop: 26, lineHeight: 1.5 }}>
-        {t('Local keeps everything on this phone. Connecting syncs to your own Hype server instead. You can switch later in Settings.')}
+        {t('Local keeps everything on this device. Connecting syncs to your own Hype server instead. You can switch later in Settings.')}
       </div>
       <div style={{ height: 18 }} />
       <Button icon="gear" onClick={() => openCfAccess()}>{t('Connection settings')}</Button>

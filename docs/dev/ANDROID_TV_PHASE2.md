@@ -203,6 +203,8 @@ variants. New strings need every locale pack (`check-source-strings.mjs`, `check
 Fix `docs/MOBILE.md` Known limits: speech needs the native plugin; music streams from the paired
 server.
 
+**Status.** Done: every string that called the running device "this phone" now says "this device" ("unlock the screen" for the screen-awake note), in all 18 packs; real phones stay (pairing, passkeys, TvHome, iPhone and music-output wording). Settings → Workout shows a one-line hint on a TV whose speech engine is off (Speech Services by Google), in place of the Voice cues section, and swaps it back when the probe answers. `docs/MOBILE.md` says the same. Translations are machine-made and unreviewed.
+
 ---
 
 ## 7. Reverse QR pairing (size L) — last, separable

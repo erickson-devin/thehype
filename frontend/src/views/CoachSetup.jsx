@@ -33,7 +33,7 @@ const STEPS = () => [t('Loading the exercise catalogue…'), t('Checking the end
 // refused up front with the two ways that work: HTTPS in front of the model, or the server's
 // Coach, which has no such rule and reaches http:// on its own network.
 const isCleartext = url => /^http:\/\//i.test(String(url || '').trim())
-const cleartextRefused = () => t('Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted Hype”: your server can reach an http:// model on its own network.')
+const cleartextRefused = () => t('Android blocks unencrypted http:// connections from apps, so this device can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted Hype”: your server can reach an http:// model on its own network.')
 
 export default function CoachSetup() {
   const nav = useNavigate()
@@ -131,7 +131,7 @@ export default function CoachSetup() {
   }
 
   const current = coachLocal?.mode === 'server' ? t('Runs on your Hype server')
-    : coachLocal?.mode === 'byok' ? t('Runs on this phone with your own API key')
+    : coachLocal?.mode === 'byok' ? t('Runs on this device with your own API key')
     : t('Off. Choose how the Coach should run.')
 
   return <div className="narrow">
@@ -142,10 +142,10 @@ export default function CoachSetup() {
 
     <Section title={t('How should the Coach run?')} footer={current}>
       <Row icon="rocket" iconTint="var(--indigo)" title={t('Use my self-hosted Hype')}
-        subtitle={user ? (serverHasCoach ? t('Your server runs the Coach with whatever provider its admin set up. Nothing new leaves this phone beyond what already syncs.') : config == null ? t('Loading…') : t('Your server has no Coach enabled. Ask its admin, or bring your own key below.')) : t('Connect to my server')}
+        subtitle={user ? (serverHasCoach ? t('Your server runs the Coach with whatever provider its admin set up. Nothing new leaves this device beyond what already syncs.') : config == null ? t('Loading…') : t('Your server has no Coach enabled. Ask its admin, or bring your own key below.')) : t('Connect to my server')}
         accessory="chevron" onClick={() => { if (!user || serverHasCoach) useServer(); else setChoice('server') }} />
       <Row icon="key" iconTint="var(--acc)" title={t('Bring my own API key')}
-        subtitle={t('This phone calls the provider directly with your key. Every request is charged to your account.')}
+        subtitle={t('This device calls the provider directly with your key. Every request is charged to your account.')}
         accessory="chevron" onClick={() => setChoice('byok')} />
     </Section>
 
@@ -169,14 +169,14 @@ export default function CoachSetup() {
         </div>
       </Section>}
 
-      <Section title={t('API key')} footer={t('The key is stored in this phone’s secure storage and never leaves it except to call the provider.')}>
+      <Section title={t('API key')} footer={t('The key is stored in this device’s secure storage and never leaves it except to call the provider.')}>
         <div style={{ padding: '8px 12px' }}>
           <TextField value={key} type="password" placeholder={hasKey ? '••••••••  ' + t('(saved)') : (meta.keyPlaceholder || 'sk-…')} autoCapitalize="none" autoCorrect="off"
             onChange={e => setKey(e.target.value)} />
         </div>
       </Section>
 
-      <Section title={t('What leaves this phone')}>
+      <Section title={t('What leaves this device')}>
         {DATA_CATEGORIES.map(k => {
           const [title, sub] = CATEGORY_TEXT[k]?.() || [k, '']
           return <Row key={k} icon="check" iconTint="var(--acc)" title={title} subtitle={sub} />
@@ -211,7 +211,7 @@ export default function CoachSetup() {
     </>}
 
     {coachLocal?.mode && coachLocal.mode !== 'off' && <Section title={t('Controls')}>
-      <Row icon="signOut" iconTint="var(--red)" title={t('Turn the Coach off on this phone')} danger onClick={turnOff} />
+      <Row icon="signOut" iconTint="var(--red)" title={t('Turn the Coach off on this device')} danger onClick={turnOff} />
     </Section>}
   </div>
 }

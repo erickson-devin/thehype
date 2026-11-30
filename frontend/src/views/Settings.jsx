@@ -100,6 +100,7 @@ export default function Settings({ page = null, find = null, via = null }) {
   const credsChanged = () => { passkeys.load(); setCredsV(v => v + 1) }
   const { update, importConflict, importBackup, setUnit, resetEverything: resetAll, setUser, pullState, pushState, resetDemo } = useStore()
   const toast = useUI(s => s.toast)
+  const tv = useUI(s => s.tv)
   const fileRef = useRef(null)
   const importRef = useRef(null)
   const body = useRef(null)
@@ -353,7 +354,7 @@ export default function Settings({ page = null, find = null, via = null }) {
   const leave = (kind, after) => leaveServer(kind, { exportBackup: doExport, exportBackupZip: doExportZip, done: r => { nav('/home'); if (r.stashed) toast(kept); else if (after) toast(after) } })
   const disconnect = () => confirmSheet({
     title: t('Disconnect from your server?'),
-    message: t('This phone switches back to local-only and its copy of your account is removed. First it checks that your server has every change. If not, you choose what happens to them.') + running(),
+    message: t('This device switches back to local-only and its copy of your account is removed. First it checks that your server has every change. If not, you choose what happens to them.') + running(),
     confirmText: t('Disconnect'), danger: true,
     onConfirm: () => leave('disconnect', t('Disconnected. Back to local-only')),
   })
@@ -499,7 +500,7 @@ export default function Settings({ page = null, find = null, via = null }) {
         </Row>
         {(wakeOK || !MOBILE) && (
           <Row icon="phoneScreen" iconTint="var(--yellow)" title={t('Keep screen awake')}
-            subtitle={wakeOK ? t('The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.') : t('Not supported in this browser.')}>
+            subtitle={wakeOK ? t('The screen stays on while a workout is running, so you don’t have to unlock the screen between sets.') : t('Not supported in this browser.')}>
             <Switch checked={wakeOK && S.keepAwake !== false} disabled={!wakeOK}
               onChange={v => update(s => { s.keepAwake = v })} />
           </Row>
@@ -519,6 +520,9 @@ export default function Settings({ page = null, find = null, via = null }) {
       {ctx.speech && <Section title={t('Voice cues')} footer={t('Voices come from your phone. On iPhone, download an Enhanced or Premium voice under Settings → Accessibility → Spoken Content → Voices for a far more natural one; Automatic picks it. Siri’s voices are not available to apps.')}>
         <VoiceRow />
       </Section>}
+      {/* A TV whose speech engine is off (BRAVIA: Speech Services by Google disabled) answers the native
+          probe with "unavailable", and the section above would vanish without a word. */}
+      {!ctx.speech && tv && <p className="sect-f">{t('Spoken cues need a text-to-speech engine. Turn one on in your TV’s settings (Apps → Speech Services by Google).')}</p>}
       {/* Music for every workout (lib/auto-music.js): saved on this profile, so each person on an
           instance brings their own player. Room Speakers (the webhook) win when both are filled in. */}
       <Section title={t('Music Integration')} footer={<>
@@ -612,7 +616,7 @@ export default function Settings({ page = null, find = null, via = null }) {
               the music app is not told it may resume), so it is a choice, off by default. */}
           {S.sound && playOnSilentSupported() && (
             <Row icon="speaker" iconTint="var(--orange)" title={t('Play even on silent')}
-              subtitle={<>{t('Music playing on this phone stops during a workout and does not resume by itself.')}<br />{t('iPhone only')}</>}>
+              subtitle={<>{t('Music playing on this device stops during a workout and does not resume by itself.')}<br />{t('iPhone only')}</>}>
               <Switch checked={!!S.soundOnSilent} onChange={v => update(s => { s.soundOnSilent = v })} />
             </Row>
           )}
@@ -879,7 +883,7 @@ export default function Settings({ page = null, find = null, via = null }) {
       {/* account (demo and mobile builds have nothing to sign in to) */}
       {!(MOBILE && user) && <Section title={MOBILE ? t('Your data') : DEMO ? t('Demo') : t('Account')}>
         {MOBILE ? <>
-          <Row icon="lock" iconTint="var(--acc)" title={t('All data stays on this phone')} subtitle={t('No account, no cloud. Back it up anytime in Data & backup.')} />
+          <Row icon="lock" iconTint="var(--acc)" title={t('All data stays on this device')} subtitle={t('No account, no cloud. Back it up anytime in Data & backup.')} />
           <Row icon="cloud" iconTint="var(--indigo)" title={t('Connect to my server')} subtitle={t('Sync this device to your own self-hosted Hype instead.')} accessory="chevron"
             onClick={connectServer} />
           <KeptChangesRows />
@@ -959,7 +963,7 @@ function SettingsRoot({ ctx, preview, open, user, sync, home, go }) {
       title: user.name || t('Account'),
       sub: sync && sync.status && sync.status !== 'ok' ? t('Sync needs a look') : MOBILE ? t('Synced with your server') : t('Account, devices and sync'),
     }
-    : MOBILE ? { title: t('This phone'), sub: t('All data stays on this phone') }
+    : MOBILE ? { title: t('This device'), sub: t('All data stays on this device') }
     : { title: t('Guest'), sub: t('Your data lives on this device. Sign in to sync.') }
   const initial = user && !DEMO ? String(user.name || '?').trim().charAt(0).toUpperCase() : null
   return <div className="narrow">
@@ -1589,7 +1593,7 @@ function HealthConnectCard({ S, toast }) {
     <Section title={t('Health Connect')}
       footer={h.on ? t('Workouts and weigh-ins go to Health Connect when you finish or change them. The Hype reads nothing back.') : null}>
       <Row icon="heart" iconTint="var(--red)" title={t('Write to Health Connect')}
-        subtitle={t('Finished workouts and weigh-ins, from this phone only.')}>
+        subtitle={t('Finished workouts and weigh-ins, from this device only.')}>
         <Switch checked={!!h.on} disabled={busy} onChange={v => (v ? turnOn() : askOff())} />
       </Row>
       {h.on && h.error === 'permission' && <Row icon="warning" iconTint="var(--orange)"

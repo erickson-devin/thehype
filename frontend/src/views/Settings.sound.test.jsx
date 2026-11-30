@@ -84,7 +84,7 @@ describe('Settings — play sounds when the phone is on silent', () => {
     mount()
     const row = rowTitled('Play even on silent')
     expect(row).toBeTruthy()
-    expect(row.querySelector('.lrow-s').textContent).toBe('Music playing on this phone stops during a workout and does not resume by itself.iPhone only')
+    expect(row.querySelector('.lrow-s').textContent).toBe('Music playing on this device stops during a workout and does not resume by itself.iPhone only')
     const rows = [...host.querySelectorAll('.lrow')]
     expect(rows.indexOf(row)).toBe(rows.indexOf(rowTitled('Sound')) + 1)
   })

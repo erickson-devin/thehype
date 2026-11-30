@@ -169,7 +169,7 @@ describe('CoachSetup — bringing your own key', () => {
 
   it('names every category the payload is built from, in that order, and where it would go', async () => {
     await mount(); await openByok()
-    const section = all('.sect').find(s => s.querySelector('.sect-t')?.textContent === 'What leaves this phone')
+    const section = all('.sect').find(s => s.querySelector('.sect-t')?.textContent === 'What leaves this device')
     expect([...section.querySelectorAll('.lrow-t')].map(t => t.textContent))
       .toEqual(DATA_CATEGORIES.map(k => CATEGORY_TEXT[k]()[0]))
     expect(host.textContent).toContain('Each request goes straight to api.anthropic.com with your key')
@@ -422,7 +422,7 @@ describe('CoachSetup — saving', () => {
 describe('CoachSetup — turning it off', () => {
   it('offers the control only once the Coach is actually on', async () => {
     await mount()
-    expect(rowTitled('Turn the Coach off on this phone')).toBeUndefined()
+    expect(rowTitled('Turn the Coach off on this device')).toBeUndefined()
     expect(host.textContent).toContain('Off. Choose how the Coach should run.')
   })
 
@@ -430,15 +430,15 @@ describe('CoachSetup — turning it off', () => {
     mocks.coachLocal = { mode: 'server' }
     await mount()
     expect(host.textContent).toContain('Runs on your Hype server')
-    expect(rowTitled('Turn the Coach off on this phone')).toBeTruthy()
+    expect(rowTitled('Turn the Coach off on this device')).toBeTruthy()
   })
 
   it('forgets the key, the mode and everything the pipeline was holding', async () => {
     mocks.coachLocal = { mode: 'byok', provider: 'openai', model: 'gpt-5.6' }
     await mount()
-    expect(host.textContent).toContain('Runs on this phone with your own API key')
+    expect(host.textContent).toContain('Runs on this device with your own API key')
 
-    await click(rowTitled('Turn the Coach off on this phone')); await settle()
+    await click(rowTitled('Turn the Coach off on this device')); await settle()
     expect(clearApiKey).toHaveBeenCalledTimes(1)
     expect(mocks.setCoachLocal).toHaveBeenCalledWith({ mode: 'off' })
     expect(localForget).toHaveBeenCalledTimes(1)
