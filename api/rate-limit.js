@@ -2,7 +2,10 @@
  *
  * Until password sign-in there was nothing worth guessing: a passkey assertion cannot be
  * brute-forced, invite codes are 64 random bits and pairing codes live five minutes — which is
- * why the passkey and pairing routes are still not counted here. A password is the first secret
+ * why the passkey routes and the anonymous pairing routes (redeem, QR claim) are still not counted
+ * against the password budget. Two things are counted for pairing, and only those: how many QR
+ * requests an address may start (a window of its own, 10 per 10 minutes), and the wrong codes a
+ * *signed-in* caller tries on the QR approval routes (a backoff per address and per account). A password is the first secret
  * a person chooses, so the API now has to say no after enough wrong answers instead of leaving
  * that to whatever proxy the self-hoster did or did not put in front.
  *

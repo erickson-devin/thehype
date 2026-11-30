@@ -72,6 +72,19 @@ you're poking at the API directly:
   carries, so "sign out everywhere" invalidates it too — and a phone has no passkey to sign
   back in with, so every paired phone has to be **paired again** afterwards. The phone says
   so ("Your server no longer accepts this phone") and keeps its data until it is.
+- A screen with no keyboard (the TV app) pairs the other way round, with no code to type.
+  `POST /api/pair/request` (anonymous) returns a short code and a secret and a link
+  `<ORIGIN>/?pair=<code>` for the TV to show as a QR; the TV polls `POST /api/pair/claim`
+  (anonymous too) with both. A signed-in user opens the link, sees what is asking and approves
+  (`GET /api/pair/info`, `POST /api/pair/approve|deny`, all needing a session), and the next
+  poll hands the TV a bearer token exactly like `pair/redeem`. The link is built from `ORIGIN`,
+  so it must be the address the phone can reach. A request lives 10 minutes and is bound to the
+  approving account's session version, so "sign out everywhere", a password change, a disable
+  or a delete of that account cancels an approval not yet collected. The code in the QR is not
+  enough to collect the token: the secret never leaves the TV. The approval screen is told
+  whether the request came from the phone's own network (`sameNetwork`) as a warning only; behind
+  a reverse proxy that comparison is only meaningful with `TRUST_PROXY=1`, otherwise every
+  request looks like it comes from the proxy and always compares as "same".
 - The token lasts `SESSION_DAYS` like a cookie, but renews itself: `GET /api/me`, which the
   app calls on every start, answers a bearer token past half its lifetime with a fresh
   `token` carrying the account's current session version. Revocation is unaffected.
@@ -400,7 +413,10 @@ a LAN-only address, see [SELF_HOSTING_HTTPS.md](./SELF_HOSTING_HTTPS.md).
   address for 30 seconds, doubling up to 15 minutes, and every address gets 60 requests a minute
   to the password routes. Guesses sent all at once count the same as guesses sent one by one.
   Passkey sign-in, passkey signup and phone pairing are not throttled at all, so they are never
-  paused. The counters live in memory, so a restart clears them.
+  paused. The one exception is QR pairing: an address may start 10 requests per 10 minutes
+  (`POST /api/pair/request`, separate from the 60-a-minute budget above), and wrong codes tried on
+  the signed-in approval routes pause that address and that account for the `pair` kind only,
+  the same way. The counters live in memory, so a restart clears them.
 - The flip side: anyone who knows a name can keep that name's *password* sign-in paused. The
   activity log shows it (`auth.password.locked`), and passkeys still work. A reset code is not
   paused per name — it is 60 random bits and lives a day — so nobody can keep a real code from

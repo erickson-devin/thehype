@@ -29,6 +29,10 @@ import { createBackoff, createWindow } from './rate-limit.js';
 import {
   listPasskeys, addPasskeyRecord, renamePasskeyRecord, removePasskeyRecord, passkeyRemovalRefused, MAX_PASSKEYS, transportsOf
 } from './passkeys-store.js';
+import {
+  PAIR_CODE_ALPHABET, PAIR_REQUEST_TTL_MS, POLL_INTERVAL_S, createPairRequest, findPairRequest, checkSecret,
+  approvePairRequest, denyPairRequest, dropPairRequests, cleanPairCode, sweep as sweepPairRequests
+} from './pair-requests.js';
 import { createDeviceLink, findDeviceLink, burnDeviceLink, dropDeviceLinks } from './device-link.js';
 import { createMediaStore, mediaLimits, mediaConfig, MediaError, HASH_RE } from './media.js';
 import { effectiveRoutineId } from './queue.js';
@@ -683,7 +687,10 @@ const clearCookie = COOKIE === LEGACY_COOKIE
 const CSRF_EXEMPT = new Set([
   'POST /api/register/options', 'POST /api/register/verify',
   'POST /api/login/options', 'POST /api/login/verify',
-  'POST /api/pair/redeem'
+  'POST /api/pair/redeem',
+  // Reverse QR pairing: a TV asks, then collects with the secret it was given. Neither reads the
+  // session or the cookie — the secret in the body is the credential — and a TV is no browser.
+  'POST /api/pair/request', 'POST /api/pair/claim'
 ]);
 const originsMatch = (a, b) => a.replace(/\/+$/, '') === b.replace(/\/+$/, '');
 function csrfOk(req, key) {
@@ -740,7 +747,13 @@ setInterval(() => { for (const [k, v] of challenges) if (v.exp < Date.now()) cha
 // app authenticates by redeeming a short code minted from an already signed-in browser tab —
 // same 5-min-TTL/one-shot shape as the WebAuthn challenge store above.
 const pairings = new Map(); // code -> {uid, exp}
-const PAIR_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I — read off a screen
+// Reverse QR pairing (pair-requests.js): a TV asks, a signed-in phone approves. Same alphabet.
+const pairRequests = new Map(); // code -> see pair-requests.js
+// Everything of this account that could still become a session by pairing.
+function dropPairings(uid) {
+  for (const [k, v] of pairings) if (v.uid === uid) pairings.delete(k);
+  dropPairRequests(pairRequests, uid);
+}
 function makePairCode() {
   let code;
   do {
@@ -748,7 +761,7 @@ function makePairCode() {
   } while (pairings.has(code));
   return code;
 }
-setInterval(() => { for (const [k, v] of pairings) if (v.exp < Date.now()) pairings.delete(k); }, 60000).unref();
+setInterval(() => { for (const [k, v] of pairings) if (v.exp < Date.now()) pairings.delete(k); sweepPairRequests(pairRequests); }, 60000).unref();
 
 /* ---------- helpers ---------- */
 function json(res, code, obj, extraHeaders) {
@@ -949,7 +962,8 @@ if (AUDIT_ON) {
 //                household behind one proxy; not enough to run scrypt as fast as one client
 //                can ask.
 //   ADDR_FAILS   wrong answers per address and per kind (a password or reset code, an invite
-//                code on password signup, a device-link code): 20 free, then a pause of 30 s
+//                code on password signup, a device-link code, a code on the signed-in QR
+//                approval routes — kind 'pair'): 20 free, then a pause of 30 s
 //                that doubles up to 15 min.
 //   ACCOUNT_FAILS  wrong passwords per *account*, whoever sends them: 5 free, then 1 min
 //                doubling up to 1 h, forgotten after a day without one or on the next success.
@@ -959,7 +973,9 @@ if (AUDIT_ON) {
 //                pause; an identifier that resolves to nobody is counted as typed (`id:<fold>`),
 //                so a pause looks the same whether an account is there or not. The count of an
 //                account with a password is never evicted to make room for others. Passkeys
-//                are never paused by it.
+//                are never paused by it. The signed-in QR approval routes also keep a count
+//                keyed `pair|acct:<id>` in ADDR_FAILS, so a stolen session cannot guess codes
+//                any faster than an address can.
 //
 // A password check is counted against the name and the address the moment it starts, not when
 // its answer comes back (passwordAttempt below): scrypt takes a tenth of a second, and counting
@@ -970,13 +986,17 @@ if (AUDIT_ON) {
 // the whole instance: one client can pause *password* sign-in for everybody for a while, and the
 // per-name pause is what still protects each password.
 const AUTH_BURST = createWindow({ max: 60, windowMs: 60000 });
+// PAIR_REQ   asking for a QR (POST /api/pair/request): 10 per address per 10 minutes, and nothing
+//            else. Kept apart from AUTH_BURST on purpose: a TV that is asked about must not
+//            spend the budget of a household's password sign-in.
+const PAIR_REQ = createWindow({ max: 10, windowMs: 10 * 60000 });
 const ADDR_FAILS = createBackoff({ free: 20, baseMs: 30000, maxMs: 15 * 60000, forgetMs: 3600000 });
 const ACCOUNT_FAILS = createBackoff({
   free: 5, baseMs: 60000, maxMs: 3600000, forgetMs: 24 * 3600000,
   // At most one per profile with a password, so this cannot grow without bound.
   keep: k => k.startsWith('acct:') && hasPassword(db.users.find(u => u.id === k.slice(5)))
 });
-setInterval(() => { AUTH_BURST.sweep(); ADDR_FAILS.sweep(); ACCOUNT_FAILS.sweep(); }, 60000).unref();
+setInterval(() => { AUTH_BURST.sweep(); PAIR_REQ.sweep(); ADDR_FAILS.sweep(); ACCOUNT_FAILS.sweep(); }, 60000).unref();
 
 // Route -> the kind of failure it can count. Every route listed here also spends the burst
 // budget; `null` spends only that.
@@ -1046,6 +1066,23 @@ setInterval(() => { FAIL_AUDIT.sweep(); FAIL_AUDIT_ALL.sweep(); }, 60000).unref(
 function auditFail(req, ev, f) {
   if (FAIL_AUDIT.take(ev + '|' + limitAddress(req)) || FAIL_AUDIT_ALL.take(ev)) return;
   audit(req, ev, f);
+}
+
+// The pending request a signed-in caller named by `code`, for info/approve/deny; or null with the
+// answer already sent: 429 while the address or the account is paused, 400 pair-invalid for a code
+// that is unknown, expired, declined, or approved by somebody else (all the same answer, each a
+// strike against both). No await between the pause check and the lookup.
+function pairGuard(req, res, user, code) {
+  if (addressPaused(req, res, 'pair')) return null;
+  const k = 'pair|' + acctKey(user);
+  const wait = ADDR_FAILS.retryAfter(k);
+  if (wait) { tooMany(res, wait); return null; }
+  const e = typeof code === 'string' ? findPairRequest(pairRequests, code) : null;
+  if (e && !e.denied && (!e.uid || e.uid === user.id)) return e;
+  strikeAddress(req, 'pair');
+  ADDR_FAILS.fail(k);
+  json(res, 400, { error: 'invalid or expired code', code: 'pair-invalid' });
+  return null;
 }
 
 /* ---------- password sign-in (#118) ---------- */
@@ -1144,7 +1181,7 @@ function setPassword(user, h) {
   user.pw = { h, set: new Date().toISOString() };
   delete user.pwReset;
   user.sv = sessionVersion(user) + 1;
-  for (const [k, v] of pairings) if (v.uid === user.id) pairings.delete(k);
+  dropPairings(user.id);
   dropDeviceLinks(db, user.id);
 }
 
@@ -1493,7 +1530,7 @@ const passwordRoutes = {
     delete u.pw;
     u.pwReset = { h: hashResetCode(code), exp: Date.now() + RESET_TTL_MS, by: admin.id };
     u.sv = sessionVersion(u) + 1;
-    for (const [k, v] of pairings) if (v.uid === u.id) pairings.delete(k);
+    dropPairings(u.id);
     dropDeviceLinks(db, u.id);
     presence.delete(u.id);
     saveDb();
@@ -2151,7 +2188,7 @@ const routes = {
     user.sv = sessionVersion(user) + 1;
     // An unredeemed pairing code is a session-in-waiting for this account; it goes too, and so
     // does an unused device link.
-    for (const [k, v] of pairings) if (v.uid === user.id) pairings.delete(k);
+    dropPairings(user.id);
     dropDeviceLinks(db, user.id);
     saveDb();
     audit(req, 'auth.logout.all', { user });
@@ -2190,6 +2227,98 @@ const routes = {
     }
     audit(req, 'auth.pair.ok', { user });
     json(res, 200, { token: makeSession(user), user: { id: user.id, name: user.name, admin: isAdmin(user) } });
+  },
+
+  // Reverse QR pairing, for a screen with no keyboard (the TV app). It asks for a code and a
+  // secret, shows the code as a QR, and polls /api/pair/claim with both; a signed-in user
+  // approves on their phone. Anonymous, so every part of it is bounded: PAIR_REQ here, the wrong
+  // answers below, and a Map that never grows past MAX_PAIR_REQUESTS.
+  'POST /api/pair/request': async (req, res) => {
+    const wait = PAIR_REQ.take(limitAddress(req));
+    if (wait) return tooMany(res, wait);
+    const body = await readBody(req);
+    const made = createPairRequest(pairRequests, { label: body.name, addr: limitAddress(req) });
+    if (!made) return json(res, 503, { error: 'too many pending requests, try again in a minute', code: 'busy' }, { 'Retry-After': '60' });
+    json(res, 200, {
+      code: made.code, secret: made.secret,
+      url: ORIGIN.replace(/\/+$/, '') + '/?pair=' + made.code,
+      expiresIn: PAIR_REQUEST_TTL_MS / 1000, interval: POLL_INTERVAL_S
+    });
+  },
+
+  // The TV collecting. The code and the secret together are the credential: the code alone is
+  // what the QR shows to anyone looking. A wrong secret does not burn the entry (anybody who
+  // saw the code could otherwise cancel a request); what stops guessing is the secret's 256
+  // bits. Approved, it is one-shot like /api/pair/redeem and answers the same shape.
+  'POST /api/pair/claim': async (req, res) => {
+    const body = await readBody(req);
+    if (typeof body.code !== 'string' || typeof body.secret !== 'string') return json(res, 400, { error: 'bad input' });
+    const bad = msg => {
+      auditFail(req, 'auth.pair.fail', { ok: false, msg });
+      json(res, 400, { error: 'invalid or expired code', code: 'pair-invalid' });
+    };
+    const e = findPairRequest(pairRequests, body.code);
+    if (!e) return bad('code-invalid');
+    if (!checkSecret(e, body.secret)) return bad('secret-invalid');
+    if (e.denied) {
+      pairRequests.delete(cleanPairCode(body.code));
+      return json(res, 400, { error: 'the request was declined', code: 'pair-denied' });
+    }
+    if (!e.uid) return json(res, 202, { status: 'pending' });
+    pairRequests.delete(cleanPairCode(body.code));
+    const user = db.users.find(u => u.id === e.uid);
+    if (!user || user.disabled || sessionVersion(user) !== e.sv) {
+      audit(req, 'auth.pair.fail', { ok: false, uid: e.uid, msg: 'user-unavailable' });
+      return json(res, 400, { error: 'invalid or expired code', code: 'pair-invalid' });
+    }
+    audit(req, 'auth.pair.ok', { user, msg: 'qr' });
+    json(res, 200, { token: makeSession(user), user: { id: user.id, name: user.name, admin: isAdmin(user) } });
+  },
+
+  // What the phone shows before approving. Signed in, and paused like any other guessing: a miss
+  // counts against the address and against the account, so a session cannot be used to walk the
+  // code space.
+  'GET /api/pair/info': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    const e = pairGuard(req, res, user, new URL(req.url, 'http://x').searchParams.get('code'));
+    if (!e) return;
+    const now = Date.now();
+    json(res, 200, {
+      label: e.label,
+      age: Math.max(0, Math.floor((now - e.created) / 1000)),
+      expiresIn: Math.max(0, Math.ceil((e.exp - now) / 1000)),
+      // Only a hint, never the address itself. Behind a proxy it needs TRUST_PROXY to mean anything.
+      sameNetwork: e.addr === limitAddress(req),
+      approved: e.uid === user.id
+    });
+  },
+
+  'POST /api/pair/approve': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    const body = await readBody(req);
+    // Read again after the body: it can take a while, and a sign-out everywhere or a disable in
+    // the meantime must not leave an approval behind.
+    if (readSession(req) !== user) return json(res, 401, { error: 'not signed in' });
+    const e = pairGuard(req, res, user, body.code);
+    if (!e) return;
+    if (e.uid === user.id) return json(res, 200, { ok: true });
+    approvePairRequest(e, user.id, sessionVersion(user));
+    audit(req, 'auth.pair.approve', { user, msg: e.label });
+    json(res, 200, { ok: true });
+  },
+
+  'POST /api/pair/deny': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    const body = await readBody(req);
+    if (readSession(req) !== user) return json(res, 401, { error: 'not signed in' });
+    const e = pairGuard(req, res, user, body.code);
+    if (!e) return;
+    denyPairRequest(e);
+    audit(req, 'auth.pair.deny', { user });
+    json(res, 200, { ok: true });
   },
 
   // Absent entirely while PASSWORD_LOGIN is off, so each of them is a plain 404.
@@ -2493,7 +2622,7 @@ const routes = {
     u.disabled = !!body.disabled;
     if (u.disabled) presence.delete(u.id);   // drop them off "training now" at once
     // A device link made before the lock would otherwise still be waiting when it is lifted.
-    if (u.disabled) dropDeviceLinks(db, u.id);
+    if (u.disabled) { dropDeviceLinks(db, u.id); dropPairings(u.id); }
     saveDb();
     audit(req, u.disabled ? 'admin.user.disable' : 'admin.user.enable', { user: admin, target: u });
     json(res, 200, { ok: true, id: u.id, disabled: u.disabled });
@@ -2517,6 +2646,7 @@ const routes = {
     db.creds = (db.creds || []).filter(c => c.userId !== u.id);
     db.subs = (db.subs || []).filter(x => x.userId !== u.id);
     dropDeviceLinks(db, u.id);
+    dropPairings(u.id);
     presence.delete(u.id);
     // The training history and any Coach credential of theirs, both outside db.json.
     try { fs.unlinkSync(stateFile(u.id)); } catch { /* already gone */ }

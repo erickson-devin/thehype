@@ -26,6 +26,10 @@ const LABELS = {
   'auth.pair.create': 'Created a pairing code',
   'auth.pair.ok': 'Paired a phone',
   'auth.pair.fail': 'Pairing failed',
+  // Reverse QR pairing: a TV asks, a signed-in user approves on their phone, and the TV's claim
+  // is the 'auth.pair.ok' above (with msg 'qr'). `msg` on an approval is what the TV called itself.
+  'auth.pair.approve': 'Approved a device sign-in',
+  'auth.pair.deny': 'Declined a device sign-in',
   // Password sign-in (#118), where the instance offers it.
   'auth.password.ok': 'Signed in with a password',
   'auth.password.fail': 'Password sign-in failed',
@@ -83,6 +87,9 @@ const REASONS = {
   'invite-invalid': 'the invite code was used or revoked in the meantime',
   'invite-rejected': 'wrong or already-used invite code',
   'code-invalid': 'wrong or expired pairing code',
+  'secret-invalid': 'right pairing code, wrong secret',
+  // On a successful 'auth.pair.ok': the device was approved from a phone (shown as written).
+  'qr': 'by QR code',
   'user-unavailable': 'the profile behind the code is disabled or gone',
   'bad-password': 'wrong password',
   'bad-current': 'wrong current password',
@@ -97,6 +104,7 @@ const REASONS = {
   'password': 'wrong passwords or reset codes',
   'signup': 'wrong invite codes on password signup',
   'link': 'wrong one-time device codes',
+  'pair': 'wrong device sign-in codes',
   'email': 'e-mail addresses already in use',
   // What a `media.throttled` pause was for.
   'upload': 'photo and video uploads',

@@ -37,8 +37,12 @@ info:
     paused the same way, as typed. A password check counts from the moment it
     starts, so checks sent at once get no more tries than checks sent one by one. A
     paused caller gets `429 {"error": …, "code": "locked", "retryAfter": <s>}` with a
-    `Retry-After` header. Passkey sign-up and sign-in and the pairing routes are not
+    `Retry-After` header. Passkey sign-up and sign-in and `pair/redeem` are not
     throttled (their failures reach the audit log at most ten a minute per address).
+    QR pairing (tag `pairing`) is counted separately: `pair/request` allows 10 requests per
+    address per 10 minutes and spends nothing else, and a wrong code on the signed-in
+    `pair/info`, `pair/approve` and `pair/deny` pauses the address, and the account, for that
+    use only, from the 21st on, the way wrong device codes do.
     The two routes that redeem a one-time device link (tag `passkeys`) share
     the per-address budget, and wrong codes pause the address for link redemption only,
     from the 21st on, the way wrong reset codes do. Adding or removing a passkey in Settings
@@ -61,8 +65,9 @@ info:
     checks `Sec-Fetch-Site` (falling back to `Origin` vs the configured `ORIGIN`);
     a mismatch is refused with `403 {"error":"cross-origin request refused"}` on any
     non-GET route. Exempt: passkey sign-up and sign-in (`register/options`,
-    `register/verify`, `login/options`, `login/verify`) and `pair/redeem`, each of which
-    carries its own one-shot credential in the body, and any request authenticated with a
+    `register/verify`, `login/options`, `login/verify`), `pair/redeem`, `pair/request` and
+    `pair/claim`, each of which carries its own credential in the body (`pair/request` has none
+    and never reads the session), and any request authenticated with a
     Bearer token.
     The password routes are **not** exempt: a hostile page knows a valid name and
     password of its own, and could otherwise sign a visitor into it (login CSRF).
@@ -632,6 +637,219 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
               example: { error: "invalid or expired code", code: "pair-invalid" }
+
+  /api/pair/request:
+    post:
+      tags: [pairing]
+      operationId: pairRequest
+      summary: A screen asks to be paired (reverse QR pairing)
+      description: |
+        For a device with no keyboard (the TV app). Returns a short code, a secret and the link
+        to show as a QR. The device then polls `POST /api/pair/claim` with the code and the
+        secret while a signed-in user approves it on their phone. A request lives 10 minutes.
+        The secret is shown once and kept only as a hash. No session required; CSRF-exempt;
+        10 requests per address per 10 minutes (`429 locked`).
+      security: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: What the device calls itself, shown to the person approving (40 characters, control characters removed).
+            example: { name: "Living room TV" }
+      responses:
+        '200':
+          description: A pending request.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, description: 8 chars from ABCDEFGHJKLMNPQRSTUVWXYZ23456789. }
+                  secret: { type: string, description: 256 random bits, base64url. Keep it; it is not shown again. }
+                  url: { type: string, description: "`<ORIGIN>/?pair=<code>`, for the QR code." }
+                  expiresIn: { type: integer, description: Seconds the request lives. }
+                  interval: { type: integer, description: Seconds to wait between claims. }
+              example: { code: "K7WQ2MZP", secret: "q3…", url: "https://gym.example.com/?pair=K7WQ2MZP", expiresIn: 600, interval: 5 }
+        '429':
+          description: Too many requests from this address (`code: locked`, with `Retry-After`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: Too many requests are pending (`code: busy`, `Retry-After: 60`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/pair/claim:
+    post:
+      tags: [pairing]
+      operationId: pairClaim
+      summary: The screen collects its token once a user approved it
+      description: |
+        Polled by the device that called `pair/request`, with the code and the secret. `202`
+        while nobody has approved yet. Once approved, answers like `pair/redeem` and the request
+        is used up. A wrong secret is a `400 pair-invalid` and leaves the request alone. An
+        approval is void if the approving account signed out everywhere, changed its password,
+        was disabled or deleted before the claim. No session required; CSRF-exempt.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, secret]
+              properties:
+                code: { type: string }
+                secret: { type: string }
+      responses:
+        '200':
+          description: Approved and collected.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    description: Signed session token, valid for SESSION_DAYS.
+                  user: { $ref: '#/components/schemas/SessionUser' }
+        '202':
+          description: Not approved yet; poll again after `interval` seconds.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [pending] }
+        '400':
+          description: >-
+            `code: pair-invalid` for an unknown, expired, used or wrongly-secreted request, or an
+            account that is gone, disabled or signed out; `code: pair-denied` when the user
+            declined it (once; the request is then gone).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: "the request was declined", code: "pair-denied" }
+
+  /api/pair/info:
+    get:
+      tags: [pairing]
+      operationId: pairInfo
+      summary: What is asking to be paired, before approving
+      description: |
+        Needs a session (cookie or Bearer). A code that is unknown, expired, declined or approved
+        by another account is `400 pair-invalid` and counts as a wrong guess against the address
+        and the account; once paused, `429 locked`.
+      parameters:
+        - { name: code, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The pending request.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  label: { type: string, description: What the device calls itself (may be empty). }
+                  age: { type: integer, description: Seconds since it was asked. }
+                  expiresIn: { type: integer, description: Seconds left. }
+                  sameNetwork:
+                    type: boolean
+                    description: >-
+                      Whether the request came from the caller's own address. A warning only; behind a
+                      proxy it needs `TRUST_PROXY=1` to mean anything. The address itself is never returned.
+                  approved: { type: boolean, description: This account has already approved it. }
+        '400':
+          description: Unknown, expired or unavailable code.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: "invalid or expired code", code: "pair-invalid" }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429':
+          description: Paused after repeated wrong codes (`code: locked`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/pair/approve:
+    post:
+      tags: [pairing]
+      operationId: pairApprove
+      summary: Approve a device's sign-in request
+      description: |
+        Needs a session; not CSRF-exempt (a cookie request must come from the app's own
+        origin). The device's next `pair/claim` gets a token for the approving account.
+        Approving what this account already approved is a no-op `200`. Same `400`/`429`
+        rules as `pair/info`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        '200':
+          description: Approved.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '400':
+          description: Unknown, expired or unavailable code.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429':
+          description: Paused after repeated wrong codes (`code: locked`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/pair/deny:
+    post:
+      tags: [pairing]
+      operationId: pairDeny
+      summary: Decline a device's sign-in request
+      description: |
+        Needs a session; not CSRF-exempt. Works on a pending request or one this account approved
+        and the device has not collected yet. The device's next `pair/claim` is `pair-denied`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        '200':
+          description: Declined.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '400':
+          description: Unknown, expired or unavailable code.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429':
+          description: Paused after repeated wrong codes (`code: locked`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /api/login/password:
     post:
@@ -3640,7 +3858,7 @@ components:
           description: |
             Event name. Currently one of:
             `auth.register.ok|fail|denied`, `auth.login.ok|fail`, `auth.logout`,
-            `auth.logout.all`, `auth.pair.create|ok|fail`,
+            `auth.logout.all`, `auth.pair.create|ok|fail|approve|deny`,
             `admin.denied`, `admin.user.disable|enable`,
             `admin.invite.create|revoke`, `admin.audit.clear`.
         ok: { type: boolean, description: false for failed/denied attempts. }
