@@ -20,8 +20,8 @@ const bootSignedOut = async () => {
   await useStore.getState().boot()
 }
 
-beforeEach(() => { localStorage.clear(); api.mockReset(); useStore.setState({ user: null, ready: false, config: null, linkCode: null }) })
-afterEach(() => { history.replaceState({}, '', '/'); useStore.setState({ user: null, ready: false, config: null, linkCode: null }) })
+beforeEach(() => { localStorage.clear(); api.mockReset(); useStore.setState({ user: null, ready: false, config: null, linkCode: null, pairCode: null }) })
+afterEach(() => { history.replaceState({}, '', '/'); useStore.setState({ user: null, ready: false, config: null, linkCode: null, pairCode: null }) })
 
 describe('boot with a device-link code', () => {
   it('takes ?link= off the address, keeps the rest of it, and holds the code for the redeem sheet', async () => {
@@ -38,6 +38,31 @@ describe('boot with a device-link code', () => {
     history.replaceState({}, '', '/?utm=x')
     await bootSignedOut()
     expect(useStore.getState().linkCode).toBeNull()
+    expect(window.location.search).toBe('?utm=x')
+  })
+})
+
+describe('boot with a TV pairing code', () => {
+  it('takes ?pair= off the address, keeps the rest, and holds the code for the approval sheet', async () => {
+    history.replaceState({}, '', '/gym/?pair=k7wq-2mzp&utm=x#/home')
+    await bootSignedOut()
+    expect(useStore.getState().pairCode).toBe('K7WQ2MZP')
+    expect(window.location.search).toBe('?utm=x')
+    expect(window.location.pathname).toBe('/gym/')
+    expect(window.location.hash).toBe('#/home')
+  })
+
+  it('drops a malformed code from the address without holding it', async () => {
+    history.replaceState({}, '', '/?pair=nope')
+    await bootSignedOut()
+    expect(useStore.getState().pairCode).toBeNull()
+    expect(window.location.search).toBe('')
+  })
+
+  it('leaves the store alone without one', async () => {
+    history.replaceState({}, '', '/?utm=x')
+    await bootSignedOut()
+    expect(useStore.getState().pairCode).toBeNull()
     expect(window.location.search).toBe('?utm=x')
   })
 })

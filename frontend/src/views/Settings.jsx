@@ -39,6 +39,7 @@ import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration } from '
 import { cleanWebhookUrl, cleanDeepLink, webhookBlockedReason, musicContext, MUSIC_FIELD_MAX } from '../lib/auto-music.js'
 import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, menuSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
+import { PairApproveSheet } from '../components/PairApprove.jsx'
 import { durationSheet } from '../components/DurationWheel.jsx'
 import { showsConnection, showsLocalLine } from '../components/SyncBanner.jsx'
 import BackupFolderRow, { useBackupFolder, autoBackupSubtitle } from '../components/BackupFolderRow.jsx'
@@ -1487,6 +1488,7 @@ function AccountIdRow({ id }) {
 function PairSheet({ close }) {
   const [code, setCode] = useState(null)
   const [err, setErr] = useState(null)
+  const [tv, setTv] = useState('')
   useEffect(() => { api('/api/pair/create', { method: 'POST', body: '{}' }).then(r => setCode(r.code)).catch(e => setErr(e.message || t('Could not generate a code'))) }, [])
   return <>
     <h3>{t('Pair the mobile app')}</h3>
@@ -1498,6 +1500,13 @@ function PairSheet({ close }) {
         {code || '········'}
       </div>
     )}
+    <div className="muted small" style={{ margin: '16px 0 8px' }}>{t('Signing in a TV? Enter the code it shows.')}</div>
+    <form onSubmit={e => { e.preventDefault(); const c = tv.trim(); if (c) { close(); useUI.getState().openSheet(cl => <PairApproveSheet close={cl} initialCode={c} />) } }}>
+      <input className="input" aria-label={t('Pairing code')} placeholder={t('Pairing code')} maxLength={9} autoCapitalize="characters" autoComplete="off"
+        value={tv} onChange={e => setTv(e.target.value.toUpperCase())} style={{ letterSpacing: '.14em', fontWeight: 600, textAlign: 'center' }} />
+      <div style={{ height: 10 }} />
+      <Button type="submit">{t('Continue')}</Button>
+    </form>
     <div style={{ height: 12 }} />
     <Button onClick={close}>{t('Done')}</Button>
   </>

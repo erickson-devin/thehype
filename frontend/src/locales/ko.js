@@ -2250,4 +2250,13 @@ export default {
   'Room Speakers (Advanced)': '실내 스피커 (고급)',
   'Phone / Headphone Audio': '휴대폰 / 헤드폰 오디오',
   'OK Resume · ▶ Skip · ▼ More · Back End': 'OK 이어하기 · ▶ 건너뛰기 · ▼ 더보기 · 뒤로 종료',
+  'Sign in a device': '기기 로그인',
+  'Approve this only if the code is on a screen in front of you. That device gets full access to {0}’s account until you sign out everywhere.': '코드가 지금 눈앞의 화면에 떠 있을 때만 승인하세요. 그 기기는 모든 곳에서 로그아웃할 때까지 {0}님의 계정에 모든 권한으로 접근합니다.',
+  'This request came from a different network than this browser.': '이 요청은 이 브라우저와 다른 네트워크에서 왔습니다.',
+  'Approve': '승인',
+  'Deny': '거부',
+  'The device is signing in now.': '기기가 지금 로그인하는 중입니다.',
+  'Sign in first, then open the link again.': '먼저 로그인한 다음 링크를 다시 여세요.',
+  'Signing in a TV? Enter the code it shows.': 'TV에 로그인하나요? TV에 표시된 코드를 입력하세요.',
+  'That code didn’t work. Check it on the TV, or get a new one there.': '그 코드는 작동하지 않았습니다. TV에서 확인하거나 TV에서 새 코드를 받으세요.',
 }

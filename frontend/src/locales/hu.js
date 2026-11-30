@@ -2253,4 +2253,13 @@ export default {
   'Room Speakers (Advanced)': 'Szobai hangszórók (haladó)',
   'Phone / Headphone Audio': 'Telefon / fejhallgató hang',
   'OK Resume · ▶ Skip · ▼ More · Back End': 'OK Folytatás · ▶ Ugrás · ▼ Több · Vissza Befejezés',
+  'Sign in a device': 'Eszköz bejelentkeztetése',
+  'Approve this only if the code is on a screen in front of you. That device gets full access to {0}’s account until you sign out everywhere.': 'Csak akkor hagyd jóvá, ha a kód egy előtted lévő képernyőn látható. Az az eszköz teljes hozzáférést kap {0} fiókjához, amíg mindenhol ki nem jelentkezel.',
+  'This request came from a different network than this browser.': 'Ez a kérés más hálózatról érkezett, mint ez a böngésző.',
+  'Approve': 'Jóváhagyás',
+  'Deny': 'Elutasítás',
+  'The device is signing in now.': 'Az eszköz éppen bejelentkezik.',
+  'Sign in first, then open the link again.': 'Előbb jelentkezz be, aztán nyisd meg újra a linket.',
+  'Signing in a TV? Enter the code it shows.': 'TV-t jelentkeztetsz be? Add meg a kódot, amit mutat.',
+  'That code didn’t work. Check it on the TV, or get a new one there.': 'Ez a kód nem működött. Ellenőrizd a TV-n, vagy kérj ott újat.',
 }

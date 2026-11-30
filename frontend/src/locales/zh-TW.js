@@ -2243,4 +2243,13 @@ export default {
   'Room Speakers (Advanced)': '室內喇叭（進階）',
   'Phone / Headphone Audio': '手機／耳機音訊',
   'OK Resume · ▶ Skip · ▼ More · Back End': 'OK 繼續 · ▶ 跳過 · ▼ 更多 · 返回 結束',
+  'Sign in a device': '登入裝置',
+  'Approve this only if the code is on a screen in front of you. That device gets full access to {0}’s account until you sign out everywhere.': '只有在代碼顯示於你面前的螢幕上時才核准。該裝置將擁有 {0} 帳號的完整存取權，直到你在所有裝置上登出。',
+  'This request came from a different network than this browser.': '此請求來自與目前瀏覽器不同的網路。',
+  'Approve': '核准',
+  'Deny': '拒絕',
+  'The device is signing in now.': '裝置正在登入。',
+  'Sign in first, then open the link again.': '請先登入，然後再次開啟連結。',
+  'Signing in a TV? Enter the code it shows.': '要登入電視嗎？請輸入電視上顯示的代碼。',
+  'That code didn’t work. Check it on the TV, or get a new one there.': '該代碼無效。請在電視上確認，或在電視上取得新的代碼。',
 }

@@ -1411,6 +1411,15 @@ export const PT_BR_OVERRIDES = {
   'Room Speakers (Advanced)': 'Caixas de som do ambiente (avançado)',
   'Phone / Headphone Audio': 'Áudio do celular / fones de ouvido',
   'OK Resume · ▶ Skip · ▼ More · Back End': 'OK Retomar · ▶ Pular · ▼ Mais · Voltar Encerrar',
+  'Sign in a device': 'Entrar em um dispositivo',
+  'Approve this only if the code is on a screen in front of you. That device gets full access to {0}’s account until you sign out everywhere.': 'Aprove isto apenas se o código estiver em uma tela na sua frente. Esse dispositivo terá acesso total à conta de {0} até você sair de todos os lugares.',
+  'This request came from a different network than this browser.': 'Este pedido veio de uma rede diferente da deste navegador.',
+  'Approve': 'Aprovar',
+  'Deny': 'Recusar',
+  'The device is signing in now.': 'O dispositivo está entrando agora.',
+  'Sign in first, then open the link again.': 'Entre primeiro e depois abra o link novamente.',
+  'Signing in a TV? Enter the code it shows.': 'Entrando em uma TV? Digite o código que ela mostra.',
+  'That code didn’t work. Check it on the TV, or get a new one there.': 'Esse código não funcionou. Confira na TV ou peça um novo lá.',
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

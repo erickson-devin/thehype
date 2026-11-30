@@ -2250,4 +2250,13 @@ export default {
   'Room Speakers (Advanced)': 'रूम स्पीकर (एडवांस्ड)',
   'Phone / Headphone Audio': 'फ़ोन / हेडफ़ोन ऑडियो',
   'OK Resume · ▶ Skip · ▼ More · Back End': 'OK जारी रखें · ▶ छोड़ें · ▼ और · वापस समाप्त',
+  'Sign in a device': 'किसी डिवाइस में साइन इन करें',
+  'Approve this only if the code is on a screen in front of you. That device gets full access to {0}’s account until you sign out everywhere.': 'इसे तभी मंज़ूर करें जब कोड आपके सामने किसी स्क्रीन पर दिख रहा हो। उस डिवाइस को {0} के खाते का पूरा एक्सेस मिलेगा, जब तक आप हर जगह से साइन आउट नहीं करते।',
+  'This request came from a different network than this browser.': 'यह अनुरोध इस ब्राउज़र से अलग नेटवर्क से आया है।',
+  'Approve': 'मंज़ूर करें',
+  'Deny': 'अस्वीकार करें',
+  'The device is signing in now.': 'डिवाइस अभी साइन इन हो रहा है।',
+  'Sign in first, then open the link again.': 'पहले साइन इन करें, फिर लिंक दोबारा खोलें।',
+  'Signing in a TV? Enter the code it shows.': 'टीवी में साइन इन कर रहे हैं? वह जो कोड दिखा रहा है, उसे डालें।',
+  'That code didn’t work. Check it on the TV, or get a new one there.': 'वह कोड काम नहीं आया। उसे टीवी पर जाँचें या वहाँ से नया कोड लें।',
 }

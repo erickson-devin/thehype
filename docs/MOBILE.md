@@ -68,6 +68,13 @@ or Settings → Account → **"Connect to my server"** later) to finish. Notes:
   changes on the phone and adds them back the next time it is paired with the same server
   and account.
 
+A device that shows its own pairing code and QR, such as a TV, is approved from a signed-in
+browser instead: scan the QR (or open Settings → Account → **"Pair the mobile app"** and enter the
+code under "Signing in a TV?"), check the code and name on the screen in front of you, and
+choose **Approve** or **Deny**. Approving gives that device full access to your account until you
+sign out everywhere, so only approve a code you can see on a screen in front of you. If you are
+not signed in when you open the QR link, sign in first; the approval then opens by itself.
+
 ### A server behind Cloudflare Access
 
 If your server sits behind [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/)

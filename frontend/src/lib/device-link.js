@@ -9,14 +9,33 @@ export function linkTokenFromSearch(search) {
   return new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get('link') || ''
 }
 
-export function stripLinkFromUrl() {
+function stripParamFromUrl(name) {
   if (typeof window === 'undefined') return
   const u = new URL(window.location.href)
-  if (!u.searchParams.has('link')) return
-  u.searchParams.delete('link')
+  if (!u.searchParams.has(name)) return
+  u.searchParams.delete(name)
   const q = u.searchParams.toString()
   history.replaceState({}, '', u.pathname + (q ? '?' + q : '') + u.hash)
 }
+
+export const stripLinkFromUrl = () => stripParamFromUrl('link')
+
+// A TV's pairing QR (api/pair-requests.js) is origin + ?pair=CODE: the code is 8 characters, shown
+// as XXXX-XXXX. Typed or scanned, it is uppercased and stripped of everything but A-Z and 0-9.
+export const PAIR_CODE_LENGTH = 8
+export const normalizePairCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+export const formatPairCode = s => {
+  const c = normalizePairCode(s)
+  return c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c
+}
+
+export function pairCodeFromSearch(search) {
+  const raw = new URLSearchParams(String(search || '').startsWith('?') ? search.slice(1) : search).get('pair')
+  const c = normalizePairCode(raw)
+  return c.length === PAIR_CODE_LENGTH ? c : null
+}
+
+export const stripPairFromUrl = () => stripParamFromUrl('pair')
 
 // The link for a code: this app's own address, a subpath deployment included, which is also the
 // only origin a passkey for this instance can be created on. Built here rather than by the server,

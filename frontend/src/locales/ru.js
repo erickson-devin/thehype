@@ -2254,4 +2254,13 @@ export default {
   'Room Speakers (Advanced)': 'Колонки в комнате (для опытных)',
   'Phone / Headphone Audio': 'Звук на телефоне / в наушниках',
   'OK Resume · ▶ Skip · ▼ More · Back End': 'OK Продолжить · ▶ Пропустить · ▼ Ещё · Назад Завершить',
+  'Sign in a device': 'Вход на устройстве',
+  'Approve this only if the code is on a screen in front of you. That device gets full access to {0}’s account until you sign out everywhere.': 'Подтверждай, только если код показан на экране прямо перед тобой. Это устройство получит полный доступ к аккаунту {0}, пока ты не выйдешь отовсюду.',
+  'This request came from a different network than this browser.': 'Этот запрос пришёл из другой сети, чем этот браузер.',
+  'Approve': 'Подтвердить',
+  'Deny': 'Отклонить',
+  'The device is signing in now.': 'Устройство входит прямо сейчас.',
+  'Sign in first, then open the link again.': 'Сначала войди в аккаунт, затем снова открой ссылку.',
+  'Signing in a TV? Enter the code it shows.': 'Входишь на телевизоре? Введи код, который он показывает.',
+  'That code didn’t work. Check it on the TV, or get a new one there.': 'Этот код не подошёл. Проверь его на телевизоре или получи там новый.',
 }
