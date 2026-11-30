@@ -20,7 +20,7 @@ managed by your NixOS configuration. This document covers both.
 | `packages.default` | Alias for `opengym-frontend`. |
 | `apps.opengym` | Runs the **full local stack** — API + frontend (exercise media included) behind a throwaway Caddy (`nix run .#opengym`, default `http://localhost:8080`). |
 | `apps.default` | Alias for `opengym`. |
-| `devShells.default` | Development shell: Node.js 22, coreutils, git. |
+| `devShells.default` | Development shell: Node.js 26, coreutils, git. |
 | `checks.nixos-module-eval` | Evaluates the module against a smoke-test config and asserts the resulting services/users/nginx state and extra environment. |
 | `checks.opengym-nixos-test` *(Linux)* | Boots a NixOS VM and exercises the HTTP contract end to end (API health, nginx vhost proxy, SPA, exercise media). |
 | `nixosTests.opengym` | The same VM test under the conventional `nixosTests` output. |
@@ -88,7 +88,7 @@ nix build .#opengym-frontend         # static site + exercise media → result/s
 nix build .#opengym-api              # API → result/bin/opengym-api
 nix build .#opengym-mcp
 nix run .#opengym                    # full local stack on http://localhost:8080 (see below)
-nix develop                          # dev shell: nodejs_22, git, coreutils
+nix develop                          # dev shell: nodejs_26, git, coreutils
 nix flake check                      # eval check + (on Linux) the VM integration test
 nix build .#nixosTests.opengym       # run just the VM integration test
 ```

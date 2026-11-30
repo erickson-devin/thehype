@@ -63,8 +63,8 @@ TypeScript — match the existing style by hand.
 
 GitHub (`github.com/DuarteSantos8/openGym`) is the home of the project; `.github/workflows/mirror.yml`
 pushes `main` and `v*` tags to the GitLab mirror. Pull requests are gated by
-`.github/workflows/test.yml` on Node 22 — the same version as `web/Dockerfile` / `api/Dockerfile`
-(`node:22-alpine`): the frontend, api and MCP suites, the locale checks, and building and booting
+`.github/workflows/test.yml` on Node 26 — the same version as `web/Dockerfile` / `api/Dockerfile`
+(`node:26-alpine`): the frontend, api and MCP suites, the locale checks, and building and booting
 both api image targets. GitLab CI on the mirror (`.gitlab-ci.yml`) builds the release artifacts:
 the signed Android APK, the multi-arch images and the SBOMs. Never push or merge on GitLab
 directly; the mirror is fast-forward only.
