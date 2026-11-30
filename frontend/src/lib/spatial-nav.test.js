@@ -242,4 +242,51 @@ describe('installSpatialNav', () => {
     press('ArrowDown')
     expect(document.activeElement.id).toBe('a')
   })
+
+  describe('TV rail zones', () => {
+    const railHtml = '<nav id="tabbar"><button id="r1">1</button><button id="r2">2</button></nav>'
+      + '<button id="p1">P1</button><button id="p2">P2</button>'
+    const setup = () => {
+      document.documentElement.setAttribute('data-tv', '')
+      mount(railHtml)
+      Object.assign(rects, { r1: R(0, 100, 100), r2: R(0, 200, 100), p1: R(200, 100), p2: R(200, 200) })
+      off = installSpatialNav({ rectOf })
+    }
+    afterEach(() => document.documentElement.removeAttribute('data-tv'))
+
+    it('Up and Down in the rail never leave it', () => {
+      setup()
+      document.getElementById('r2').focus()
+      press('ArrowDown')
+      expect(document.activeElement.id).toBe('r2')
+      press('ArrowUp')
+      expect(document.activeElement.id).toBe('r1')
+      press('ArrowUp')
+      expect(document.activeElement.id).toBe('r1')
+    })
+    it('Up and Down on the page never enter the rail', () => {
+      setup()
+      rects.r1 = R(0, 300, 400)   // directly below the page rows, overlapping them
+      document.getElementById('p2').focus()
+      const ev = press('ArrowDown')
+      expect(document.activeElement.id).toBe('p2')
+      expect(ev.defaultPrevented).toBe(false)
+    })
+    it('Left from the page enters the rail and Right returns', () => {
+      setup()
+      document.getElementById('p2').focus()
+      press('ArrowLeft')
+      expect(document.activeElement.id).toBe('r2')
+      press('ArrowRight')
+      expect(document.activeElement.id).toBe('p2')
+    })
+    it('does not zone without TV mode', () => {
+      setup()
+      document.documentElement.removeAttribute('data-tv')
+      rects.r1 = R(200, 300)
+      document.getElementById('p2').focus()
+      press('ArrowDown')
+      expect(document.activeElement.id).toBe('r1')
+    })
+  })
 })

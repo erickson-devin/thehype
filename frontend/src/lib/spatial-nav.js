@@ -78,6 +78,11 @@ const inScope = (scope, doc, el) => {
   return true
 }
 
+// TV's side rail (the tab bar) and the page beside it are two zones: Up and Down stay in the zone
+// they start in, so the end of a page never drops into the rail and the rail is walked on its own.
+// Left and Right cross between them.
+const zoneOf = el => (el.closest?.('#tabbar') ? 'rail' : 'page')
+
 const reveal = el => {
   el.focus({ preventScroll: true })
   el.scrollIntoView?.(REVEAL)
@@ -112,7 +117,10 @@ export function installSpatialNav({ doc = document, rectOf = el => el.getBoundin
       reveal(all[0])
       return
     }
-    const candidates = all.filter(el => el !== active).map(el => ({ el, rect: rectOf(el) }))
+    const vertical = dir === 'up' || dir === 'down'
+    const zoned = vertical && doc.documentElement?.hasAttribute('data-tv')
+    const zone = zoned ? zoneOf(active) : null
+    const candidates = all.filter(el => el !== active && (!zoned || zoneOf(el) === zone)).map(el => ({ el, rect: rectOf(el) }))
     const found = nextInDirection(rectOf(active), candidates, dir)
     if (!found) return
     e.preventDefault()

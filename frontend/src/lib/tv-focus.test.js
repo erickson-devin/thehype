@@ -33,4 +33,15 @@ describe('pickPageFocus', () => {
     expect(pickPageFocus(root('<p>text</p>'))).toBeNull()
     expect(pickPageFocus(null)).toBeNull()
   })
+  it('skips a [data-back] link when another target exists', () => {
+    const r = root('<button id="back" data-back>Back</button><h1>x</h1><button id="b">B</button>')
+    expect(pickPageFocus(r).id).toBe('b')
+  })
+  it('returns the [data-back] link when it is alone', () => {
+    expect(pickPageFocus(root('<button id="back" data-back>Back</button>')).id).toBe('back')
+  })
+  it('lets [data-autofocus] win over the rest', () => {
+    const r = root('<button id="back" data-back data-autofocus>Back</button><button id="b">B</button>')
+    expect(pickPageFocus(r).id).toBe('back')
+  })
 })

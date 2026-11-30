@@ -24,7 +24,7 @@ export default function TvHome() {
   return (
     <div className="tv-page" ref={page}>
       <header className="tv-head">
-        <Logo size={72} />
+        <Logo size={72} style={{ margin: 0 }} />
         <h1>The Hype</h1>
         <div className="muted">{user?.name || t('On this TV only')}</div>
       </header>
