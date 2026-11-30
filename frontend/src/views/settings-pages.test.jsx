@@ -135,7 +135,7 @@ describe('the root', () => {
     mount()
     expect(titles()).toContain('Reminders')
     expect(titles()).toContain('AI Coach')
-    expect(host.querySelector('.sp-acct .lrow-t').textContent).toBe('This phone')
+    expect(host.querySelector('.sp-acct .lrow-t').textContent).toBe('This device')
   })
 
   it('a row opens its page; the Coach row opens the phone Coach setup; the card opens Account', () => {

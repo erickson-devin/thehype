@@ -73,7 +73,7 @@ describe('pairRedeem when the request never gets an answer', () => {
     vi.stubGlobal('fetch', vi.fn(failed))
     const e = await pairRedeem('https://gym.example.com/sub/', 'ABCD2345').catch(x => x)
     expect(e.code).toBe('unreachable')
-    expect(e.message).toBe('Could not reach gym.example.com/sub. Check the address and that this phone can reach it.')
+    expect(e.message).toBe('Could not reach gym.example.com/sub. Check the address and that this device can reach it.')
   })
 
   it('a probe that hangs counts as not reachable', async () => {

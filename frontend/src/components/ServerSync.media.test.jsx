@@ -97,7 +97,7 @@ describe('OwedSheet with photos and videos waiting', () => {
     act(() => root.render(<OwedSheet kind="disconnect" count={0} media={3} exportBackup={vi.fn()} exportBackupZip={zip} done={vi.fn()} close={vi.fn()} />))
     expect(host.textContent).toContain('3 photos or videos have not reached your server yet.')
     expect(host.textContent).not.toContain('Some changes on this device')
-    expect(host.textContent).toContain('The server refuses this phone')
+    expect(host.textContent).toContain('The server refuses this device')
     expect(host.textContent).toContain('Pair again, or export a backup first.')
     expect(host.textContent).not.toContain('Try again')
     expect(button('Pair again')).toBeTruthy()

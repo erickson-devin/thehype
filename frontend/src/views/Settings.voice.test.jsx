@@ -3,11 +3,12 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Settings, { VoiceSheet } from './Settings.jsx'
+import { saveVoiceURI } from '../lib/interval-audio.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 const mocks = vi.hoisted(() => {
-  const state = { S: null }
+  const state = { S: null, tv: false }
   state.snapshot = () => ({
     S: state.S,
     user: null,
@@ -27,7 +28,7 @@ vi.mock('../store/useStore.js', () => {
   return { useStore, DEF: { reminder: { time: '17:30' } }, hasData: () => false }
 })
 vi.mock('../store/useUI.js', () => {
-  const snap = () => ({ toast: vi.fn(), openSheet: vi.fn() })
+  const snap = () => ({ toast: vi.fn(), openSheet: vi.fn(), tv: mocks.tv })
   const useUI = selector => selector ? selector(snap()) : snap()
   useUI.getState = snap
   return { useUI }
@@ -57,6 +58,7 @@ beforeEach(() => {
     unit: 'kg', restSec: 90, restPauseSec: 15, sound: true, soundOnSilent: false, effort: 'none',
     gifSize: 'full', workouts: [], routines: [], exWeights: {},
   }
+  mocks.tv = false
   list = [SAM, DAN, ANNA]
   engine = { cancel: vi.fn(), speak: vi.fn(), getVoices: vi.fn(() => list), addEventListener: vi.fn() }
   Object.defineProperty(window, 'speechSynthesis', { value: engine, configurable: true })
@@ -98,6 +100,41 @@ describe('Settings — Voice cues', () => {
     localStorage.setItem('gym_voice', 'nope')
     mount('alerts'); mount()
     expect(rowTitled('Voice').querySelector('.lrow-v').textContent).toBe('Automatic')
+  })
+})
+
+const TV_HINT = 'Spoken cues need a text-to-speech engine. Turn one on in your TV’s settings (Apps → Speech Services by Google).'
+const sectionTitles = () => [...host.querySelectorAll('.sect-t')].map(e => e.textContent)
+
+describe('Settings — TV without a speech engine', () => {
+  it('says so in place of the Voice cues section', () => {
+    mocks.tv = true
+    delete window.speechSynthesis
+    mount()
+    expect(host.textContent).toContain(TV_HINT)
+    expect(sectionTitles()).not.toContain('Voice cues')
+    expect(rowTitled('Voice')).toBeUndefined()
+  })
+  it('shows no hint on a phone without speech', () => {
+    delete window.speechSynthesis
+    mount()
+    expect(host.textContent).not.toContain('text-to-speech')
+  })
+  it('shows no hint on a TV that has speech, and the section stays', () => {
+    mocks.tv = true
+    mount()
+    expect(host.textContent).not.toContain('text-to-speech')
+    expect(sectionTitles()).toContain('Voice cues')
+  })
+  it('swaps the hint for the section when the engine answers late', () => {
+    mocks.tv = true
+    delete window.speechSynthesis
+    mount()
+    expect(host.textContent).toContain(TV_HINT)
+    Object.defineProperty(window, 'speechSynthesis', { value: engine, configurable: true })
+    act(() => { saveVoiceURI(null) })   // any voices-changed notification re-renders Settings
+    expect(host.textContent).not.toContain(TV_HINT)
+    expect(sectionTitles()).toContain('Voice cues')
   })
 })
 

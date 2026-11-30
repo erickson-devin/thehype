@@ -32,7 +32,7 @@ describe('pairRedeem from the phone app with an http:// address', () => {
     vi.stubGlobal('fetch', fetch)
     const e = await pairRedeem('http://192.168.1.20:8080', 'ABCD2345', { probeMs: 20 }).catch(x => x)
     expect(e.code).toBe('unreachable')
-    expect(e.message).toBe('Could not reach 192.168.1.20:8080. Check the address and that this phone can reach it.')
+    expect(e.message).toBe('Could not reach 192.168.1.20:8080. Check the address and that this device can reach it.')
     expect(fetch.mock.calls[1][0]).toBe('http://192.168.1.20:8080/api/health')
   })
 
@@ -54,7 +54,7 @@ describe('an https:// try at a home address that gets nowhere', () => {
   it('a public name keeps the plain message', async () => {
     vi.stubGlobal('fetch', vi.fn(failed))
     const e = await pairRedeem('https://gym.example.com', 'ABCD2345', { probeMs: 20 }).catch(x => x)
-    expect(e.message).toBe('Could not reach gym.example.com. Check the address and that this phone can reach it.')
+    expect(e.message).toBe('Could not reach gym.example.com. Check the address and that this device can reach it.')
   })
 })
 

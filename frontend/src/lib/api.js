@@ -54,7 +54,7 @@ export async function api(path, opts) {
   // server, which answers ANY path, PUT included, with index.html and a 200, so a push "landed"
   // there and the change was marked as synced while the server never saw it. status 0, not
   // undefined: this is not "offline", and the store must not show it as such.
-  if (MOBILE && !remoteBase) throw failure(t('This phone is not connected to a server.'), 'not-paired', 0)
+  if (MOBILE && !remoteBase) throw failure(t('This device is not connected to a server.'), 'not-paired', 0)
   const headers = Object.assign({ 'Content-Type': 'application/json' }, init.headers, remoteHeaders())
   // A paired phone has an absolute base of its own; everyone else is relative to where the app
   // is served, so a subpath deployment reaches its own API instead of the proxy's root.
@@ -115,7 +115,7 @@ export function beacon(path, body) {
 
 const mediaUrl = path => (remoteBase ? remoteBase + path : appBase().replace(/\/$/, '') + path)
 const mediaHeaders = remoteHeaders
-const notPaired = () => failure(t('This phone is not connected to a server.'), 'not-paired', 0)
+const notPaired = () => failure(t('This device is not connected to a server.'), 'not-paired', 0)
 const timedOut = () => failure(t('The server did not answer in time.'), 'timeout')
 
 /**
@@ -287,7 +287,7 @@ async function whyUnreachable(base, ms) {
   if (u && u.protocol === 'https:' && looksLocal(u.hostname)) {
     return failure(t('Could not reach {0} over https://. If your server runs on plain http (common at home), type http://{0} instead.', hostOfBase(base)), 'unreachable')
   }
-  return failure(t('Could not reach {0}. Check the address and that this phone can reach it.', hostOfBase(base)), 'unreachable')
+  return failure(t('Could not reach {0}. Check the address and that this device can reach it.', hostOfBase(base)), 'unreachable')
 }
 
 // An address that only makes sense on a home network: a private or link-local IP, a name
