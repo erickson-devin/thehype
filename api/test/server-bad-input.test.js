@@ -60,6 +60,10 @@ test('malformed and non-object JSON bodies are a 400 with no stack trace, on eve
     ['POST', '/api/register/options', anon],
     ['POST', '/api/register/verify', anon],
     ['POST', '/api/pair/redeem', anon],
+    ['POST', '/api/pair/request', anon],
+    ['POST', '/api/pair/claim', anon],
+    ['POST', '/api/pair/approve', authed],
+    ['POST', '/api/pair/deny', authed],
     ['PUT', '/api/data', authed],
     ['POST', '/api/push/rest-timer', authed]
   ];
@@ -75,6 +79,16 @@ test('malformed and non-object JSON bodies are a 400 with no stack trace, on eve
   assert.notEqual(r.status, 500);
   r = await status(h, 'POST', '/api/pair/redeem', anon, JSON.stringify({ code: { toString: 1 } }));
   assert.equal(r.status, 400);
+  r = await status(h, 'POST', '/api/pair/claim', anon, JSON.stringify({ code: { toString: 1 }, secret: { toString: 1 } }));
+  assert.equal(r.status, 400);
+  r = await status(h, 'POST', '/api/pair/claim', anon, JSON.stringify({ code: 'ABCDEFGH', secret: 42 }));
+  assert.equal(r.status, 400);
+  r = await status(h, 'POST', '/api/pair/request', anon, JSON.stringify({ name: { toString: 1 } }));
+  assert.equal(r.status, 200);
+  for (const p of ['approve', 'deny']) {
+    r = await status(h, 'POST', `/api/pair/${p}`, authed, JSON.stringify({ code: { toString: 1 } }));
+    assert.equal(r.status, 400, p);
+  }
   r = await status(h, 'POST', '/api/register/options', anon, JSON.stringify({ name: { toString: 1 } }));
   assert.equal(r.status, 400);
   assert.equal(r.body.error, 'name required');
