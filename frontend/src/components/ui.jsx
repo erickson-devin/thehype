@@ -241,6 +241,8 @@ export function Slider({ value, min = 0, max = 100, step = 1, onChange, classNam
 
   const key = e => {
     if (disabled) return
+    // On a TV the vertical arrows belong to spatial navigation, so the Slider never traps focus.
+    if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && document.documentElement.hasAttribute('data-tv')) return
     // The arrow pointing at the inline-end (max) end still increases; in RTL that is Left.
     const inc = document.documentElement.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
     const dec = document.documentElement.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'

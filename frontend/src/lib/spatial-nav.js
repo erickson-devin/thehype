@@ -6,6 +6,36 @@ import { focusables } from './sheet-focus.js'
 
 const ARROWS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }
 
+// Where a focused control lands on screen: centred, so the fixed top and bottom bars never cover it;
+// 'nearest' across, so a chip row that scrolls sideways brings the chip into view.
+export const REVEAL = { block: 'center', inline: 'nearest' }
+
+// Controls that take Left/Right for a value and let go on Enter.
+const VALUE_CONTROL = '[role=slider],[role=spinbutton]'
+
+/**
+ * Whether a text field keeps the arrow `dir` ('up' | 'down' | 'left' | 'right') for itself: moving
+ * the caret or the selection. A caret already at the edge lets go so the d-pad can leave the field.
+ * A field with no readable selection (number, range...) keeps Left/Right and releases Up/Down.
+ */
+export function keepsArrow(el, dir) {
+  const tag = el?.tagName
+  if (tag !== 'INPUT' && tag !== 'TEXTAREA') return false
+  const horizontal = dir === 'left' || dir === 'right'
+  let start = null, end = null, value = ''
+  try { start = el.selectionStart; end = el.selectionEnd; value = String(el.value ?? '') } catch { start = null }
+  if (typeof start !== 'number' || typeof end !== 'number') return horizontal
+  if (start !== end) return true
+  if (horizontal) {
+    // The nearest dir attribute (the document's is set for RTL locales), else the computed style.
+    const attr = el.closest?.('[dir]')?.getAttribute('dir')
+    const rtl = attr === 'rtl' || attr !== 'ltr' && el.ownerDocument?.defaultView?.getComputedStyle?.(el)?.direction === 'rtl'
+    return (dir === 'left') !== rtl ? start > 0 : start < value.length
+  }
+  if (tag !== 'TEXTAREA') return false
+  return dir === 'up' ? value.slice(0, start).includes('\n') : value.slice(end).includes('\n')
+}
+
 /**
  * The candidate to focus when moving `dir` from `fromRect`: it must lie beyond the edge of
  * `fromRect` in that direction; score = gap along the axis + 2 x the perpendicular offset
@@ -48,33 +78,45 @@ const inScope = (scope, doc, el) => {
   return true
 }
 
+const reveal = el => {
+  el.focus({ preventScroll: true })
+  el.scrollIntoView?.(REVEAL)
+}
+
 export function installSpatialNav({ doc = document, rectOf = el => el.getBoundingClientRect() } = {}) {
   const onKey = e => {
     const dir = ARROWS[e.key]
-    if (!dir || e.defaultPrevented) return
+    const enter = e.key === 'Enter'
+    if ((!dir && !enter) || e.defaultPrevented) return
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
     const target = e.target
     const within = sel => !!(target && typeof target.closest === 'function' && target.closest(sel))
     if (within('[data-dpad-owner]')) return
-    const tag = target?.tagName
-    if (tag === 'TEXTAREA') return
-    if (tag === 'INPUT' && (dir === 'left' || dir === 'right')) return
     const scope = currentScope(doc)
     const all = focusables(scope).filter(el => inScope(scope, doc, el))
+    if (enter) {
+      // A value control has no use for Enter, so it lets go: on to the next control in reading order.
+      const control = within(VALUE_CONTROL) ? target.closest(VALUE_CONTROL) : null
+      if (!control) return
+      const next = all.find(el => el !== control && !control.contains(el) && (control.compareDocumentPosition(el) & 4))
+      if (!next) return
+      e.preventDefault()
+      reveal(next)
+      return
+    }
+    if (keepsArrow(target, dir)) return
     if (!all.length) return
     const active = doc.activeElement
     if (!active || active === doc.body || active === doc.documentElement) {
       e.preventDefault()
-      all[0].focus()
-      all[0].scrollIntoView?.({ block: 'nearest' })
+      reveal(all[0])
       return
     }
     const candidates = all.filter(el => el !== active).map(el => ({ el, rect: rectOf(el) }))
     const found = nextInDirection(rectOf(active), candidates, dir)
     if (!found) return
     e.preventDefault()
-    found.el.focus()
-    found.el.scrollIntoView?.({ block: 'nearest' })
+    reveal(found.el)
   }
   doc.addEventListener('keydown', onKey)
   return () => doc.removeEventListener('keydown', onKey)
