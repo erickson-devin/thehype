@@ -55,6 +55,18 @@ describe('workoutKeyAction (issue #133)', () => {
     expect(workoutKeyAction(key('ArrowRight', { target }), { tabbed: true })).toBe('next')
   })
 
+  it('on a TV the arrows and a focused control are left alone, Enter on nothing still ticks', () => {
+    const target = el('<button>Next</button>')
+    for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) expect(workoutKeyAction(key(k, { target }), { tv: true })).toBeNull()
+    expect(workoutKeyAction(key('ArrowRight'), { tv: true })).toBeNull()
+    expect(workoutKeyAction(key('Enter', { target }), { tv: true })).toBeNull()
+    expect(workoutKeyAction(key(' ', { target }), { tv: true })).toBeNull()
+    expect(workoutKeyAction(key('Enter'), { tv: true })).toBe('tick')
+    // off a TV nothing changes
+    expect(workoutKeyAction(key('Enter', { target }))).toBe('tick')
+    expect(workoutKeyAction(key('ArrowRight', { target }))).toBe('next')
+  })
+
   it('a button that only has focus because it was clicked does not swallow the next tick', () => {
     const target = el('<button>Next</button>')
     expect(workoutKeyAction(key(' ', { target }), { tabbed: false })).toBe('tick')

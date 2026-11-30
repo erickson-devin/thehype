@@ -58,6 +58,28 @@ describe('Slider', () => {
   })
 })
 
+describe('Slider on a TV', () => {
+  beforeEach(() => document.documentElement.setAttribute('data-tv', ''))
+  afterEach(() => document.documentElement.removeAttribute('data-tv'))
+  const press = (el, key) => {
+    const ev = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+    act(() => { el.dispatchEvent(ev) })
+    return ev
+  }
+
+  it('gives Up and Down back to spatial navigation, Left and Right still adjust', () => {
+    const onChange = vi.fn()
+    act(() => root.render(<Slider value={50} min={0} max={100} step={1} onChange={onChange} />))
+    const el = host.querySelector('.sld')
+    for (const k of ['ArrowUp', 'ArrowDown']) expect(press(el, k).defaultPrevented).toBe(false)
+    expect(onChange).not.toHaveBeenCalled()
+    expect(press(el, 'ArrowRight').defaultPrevented).toBe(true)
+    expect(onChange).toHaveBeenLastCalledWith(51)
+    press(el, 'ArrowLeft')
+    expect(onChange).toHaveBeenLastCalledWith(49)
+  })
+})
+
 describe('Slider under dir=rtl', () => {
   // The Slider scales from inline-start: min sits on the left in LTR and on the right in
   // RTL. These cases pin the RTL behaviour — the pointer math, the grab point and the

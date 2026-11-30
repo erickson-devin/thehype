@@ -129,6 +129,25 @@ describe('workout keys (issue #133)', () => {
     expect(active().cur).toBe(0)
   })
 
+  it('on a TV, Enter on a focused button is left to its own click; the arrows are left to spatial nav', () => {
+    useUI.setState({ tv: true })
+    try {
+      renderWorkout([entry('1001', [false, false]), entry('1002', [false])])
+      const button = container.querySelector('button')
+      expect(button).toBeTruthy()
+      button.focus()
+      expect(press('Enter', button).defaultPrevented).toBe(false)   // the native click is not suppressed
+      expect(doneOf(0)).toEqual([false, false])
+      expect(press('ArrowRight', button).defaultPrevented).toBe(false)
+      expect(active().cur).toBe(0)
+      button.blur()
+      press('Enter')                                                // nothing focused: still ticks
+      expect(doneOf(0)).toEqual([true, false])
+    } finally {
+      useUI.setState({ tv: false })
+    }
+  })
+
   it('does nothing while a sheet is open on top', () => {
     renderWorkout([entry('1001', [false]), entry('1002', [false])])
     useUI.getState().openSheet(() => null)

@@ -20,22 +20,25 @@ const CONTROL = 'button,a[href],summary,[role="button"],[role="checkbox"],[role=
  * presses Space or Enter means that button. A click, though, also leaves focus on the button it
  * pressed (Chrome, Firefox), and a USB button that sends Space must not press "Next" again just
  * because the mouse was the last thing to use it — so without Tab, Space and Enter tick.
+ * `tv` (a remote's d-pad): the arrows belong to spatial navigation, and Enter on a focused control
+ * is that control's own click; only Enter with nothing focused ticks.
  * Modifier combinations are left alone: they are the browser's and the system's shortcuts.
  *
  * `rtl` mirrors the arrows: in a right-to-left language the exercises run from right to left like
  * the text, and the next card comes in from the left (components/SwipeCards.jsx), so ← is next.
  */
-export function workoutKeyAction(event, { tabbed = false, rtl = false } = {}) {
+export function workoutKeyAction(event, { tabbed = false, rtl = false, tv = false } = {}) {
   if (!event || event.defaultPrevented || event.repeat || event.isComposing) return null
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return null
   const target = event.target
   const within = selector => !!(target && typeof target.closest === 'function' && target.closest(selector))
   if (target?.isContentEditable || within(OWNS_KEYS)) return null
+  if (tv && event.key.startsWith('Arrow')) return null
   switch (event.key) {
     case ' ':
     case 'Spacebar':
     case 'Enter':
-      return tabbed && within(CONTROL) ? null : 'tick'
+      return (tabbed || tv) && within(CONTROL) ? null : 'tick'
     case 'ArrowLeft': return rtl ? 'next' : 'prev'
     case 'ArrowRight': return rtl ? 'prev' : 'next'
     default: return null
