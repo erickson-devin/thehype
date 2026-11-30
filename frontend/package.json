@@ -34,7 +34,7 @@
     "@capacitor/cli": "^7.6.10",
     "@capacitor/ios": "^7.6.10",
     "@vitejs/plugin-react": "^6.1.2",
-    "@vitest/coverage-v8": "^5.0.5",
+    "@vitest/coverage-v8": "^5.1.2",
     "happy-dom": "^21.0.4",
     "linkedom": "^0.18.14",
     "vite": "^8.3.5",
