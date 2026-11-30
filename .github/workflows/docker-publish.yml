@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-node@v7
         if: matrix.image == 'web'
         with:
-          node-version: 22
+          node-version: 26
 
       # Only the MP3s: fetch-music re-verifies each against its sha256 and skips the network on a
       # match. index.json and attribution.txt are always rebuilt, never restored.
