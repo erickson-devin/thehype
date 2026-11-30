@@ -32,6 +32,7 @@ import SyncBanner from './components/SyncBanner.jsx'
 import RestTimer from './components/RestTimer.jsx'
 import TimerFlash from './components/TimerFlash.jsx'
 import { openDeviceLinkRedeem } from './components/Passkeys.jsx'
+import { openPairApprove } from './components/PairApprove.jsx'
 import Login from './views/Login.jsx'
 import MobileOnboarding from './views/MobileOnboarding.jsx'
 import Home from './views/Home.jsx'
@@ -182,6 +183,17 @@ function Shell() {
     linkOffered.current = true
     openDeviceLinkRedeem()
   }, [ready, linkCode])
+  // Opened from a TV's pairing QR (?pair=): signed in, the approval sheet opens by itself; a guest
+  // gets the same sheet saying to sign in first; signed out, the sign-in screen shows and this
+  // fires once the sign-in lands (the code stays in the store until the sheet closes).
+  const pairCode = useStore(s => s.pairCode)
+  const pairOffered = useRef(false)
+  useEffect(() => {
+    if (!ready || !pairCode || pairOffered.current) return
+    if (!user && !isGuest) return
+    pairOffered.current = true
+    openPairApprove(pairCode)
+  }, [ready, pairCode, user?.id, isGuest])
   useEffect(() => {
     const onScroll = () => {
       // Modals pins the body while a sheet is open; scrollY is 0 then, not a position.

@@ -2250,4 +2250,13 @@ export default {
   'Room Speakers (Advanced)': 'Oda hoparlörleri (gelişmiş)',
   'Phone / Headphone Audio': 'Telefon / kulaklık sesi',
   'OK Resume · ▶ Skip · ▼ More · Back End': 'OK Devam et · ▶ Atla · ▼ Daha fazla · Geri Bitir',
+  'Sign in a device': 'Bir cihazda oturum aç',
+  'Approve this only if the code is on a screen in front of you. That device gets full access to {0}’s account until you sign out everywhere.': 'Bunu yalnızca kod karşındaki bir ekrandaysa onayla. O cihaz, her yerden çıkış yapana kadar {0} hesabına tam erişim alır.',
+  'This request came from a different network than this browser.': 'Bu istek, bu tarayıcıdan farklı bir ağdan geldi.',
+  'Approve': 'Onayla',
+  'Deny': 'Reddet',
+  'The device is signing in now.': 'Cihaz şimdi oturum açıyor.',
+  'Sign in first, then open the link again.': 'Önce oturum aç, sonra bağlantıyı yeniden aç.',
+  'Signing in a TV? Enter the code it shows.': 'Bir TV’de mi oturum açıyorsun? Gösterdiği kodu gir.',
+  'That code didn’t work. Check it on the TV, or get a new one there.': 'Bu kod işe yaramadı. TV’de kontrol et ya da oradan yeni bir tane al.',
 }

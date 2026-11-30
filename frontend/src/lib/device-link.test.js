@@ -1,5 +1,6 @@
+// @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
-import { linkTokenFromSearch, deviceLinkUrl, deviceLabel } from './device-link.js'
+import { linkTokenFromSearch, deviceLinkUrl, deviceLabel, pairCodeFromSearch, normalizePairCode, formatPairCode, stripLinkFromUrl, stripPairFromUrl } from './device-link.js'
 
 describe('linkTokenFromSearch', () => {
   it('reads ?link= from the query string', () => {
@@ -46,5 +47,37 @@ describe('deviceLabel', () => {
   it('says nothing about a browser it does not recognise', () => {
     expect(deviceLabel('curl/8.0')).toBe('')
     expect(deviceLabel('')).toBe('')
+  })
+})
+
+describe('pairCodeFromSearch', () => {
+  it('reads ?pair= normalised', () => {
+    expect(pairCodeFromSearch('?pair=K7WQ2MZP')).toBe('K7WQ2MZP')
+    expect(pairCodeFromSearch('?x=1&pair=k7wq-2mzp')).toBe('K7WQ2MZP')
+  })
+  it('is null when absent or the wrong length', () => {
+    expect(pairCodeFromSearch('')).toBeNull()
+    expect(pairCodeFromSearch('?pair=')).toBeNull()
+    expect(pairCodeFromSearch('?pair=ABC')).toBeNull()
+    expect(pairCodeFromSearch('?pair=K7WQ2MZP9')).toBeNull()
+    expect(pairCodeFromSearch('?link=K7WQ2MZP')).toBeNull()
+  })
+  it('normalises and formats', () => {
+    expect(normalizePairCode(' k7wq 2mzp! ')).toBe('K7WQ2MZP')
+    expect(formatPairCode('k7wq2mzp')).toBe('K7WQ-2MZP')
+    expect(formatPairCode('k7w')).toBe('K7W')
+  })
+})
+
+describe('stripping from the address', () => {
+  it('removes only the named parameter and keeps path, other query and hash', () => {
+    history.replaceState({}, '', '/gym/?pair=K7WQ2MZP&link=abc&utm=x#/home')
+    stripPairFromUrl()
+    expect(window.location.search).toBe('?link=abc&utm=x')
+    expect(window.location.hash).toBe('#/home')
+    stripLinkFromUrl()
+    expect(window.location.search).toBe('?utm=x')
+    expect(window.location.pathname).toBe('/gym/')
+    history.replaceState({}, '', '/')
   })
 })

@@ -2305,4 +2305,13 @@ export default {
   'Room Speakers (Advanced)': 'مكبرات الغرفة (متقدم)',
   'Phone / Headphone Audio': 'صوت الهاتف / سماعات الرأس',
   'OK Resume · ▶ Skip · ▼ More · Back End': 'موافق استئناف · ▶ تخطي · ▼ المزيد · رجوع إنهاء',
+  'Sign in a device': 'تسجيل الدخول على جهاز',
+  'Approve this only if the code is on a screen in front of you. That device gets full access to {0}’s account until you sign out everywhere.': 'وافق على هذا فقط إذا كان الرمز ظاهرًا على شاشة أمامك. سيحصل ذلك الجهاز على وصول كامل إلى حساب {0} إلى أن تسجّل الخروج من كل مكان.',
+  'This request came from a different network than this browser.': 'جاء هذا الطلب من شبكة مختلفة عن شبكة هذا المتصفح.',
+  'Approve': 'موافقة',
+  'Deny': 'رفض',
+  'The device is signing in now.': 'الجهاز يسجّل الدخول الآن.',
+  'Sign in first, then open the link again.': 'سجّل الدخول أولًا، ثم افتح الرابط مرة أخرى.',
+  'Signing in a TV? Enter the code it shows.': 'تسجّل الدخول على تلفزيون؟ أدخل الرمز الذي يعرضه.',
+  'That code didn’t work. Check it on the TV, or get a new one there.': 'لم يعمل هذا الرمز. تحقق منه على التلفزيون أو احصل على رمز جديد هناك.',
 }

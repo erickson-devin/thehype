@@ -2329,4 +2329,13 @@ export default {
   'Room Speakers (Advanced)': 'রুম স্পিকার (উন্নত)',
   'Phone / Headphone Audio': 'ফোন / হেডফোন অডিও',
   'OK Resume · ▶ Skip · ▼ More · Back End': 'OK আবার শুরু · ▶ এড়িয়ে যান · ▼ আরও · ব্যাক শেষ',
+  'Sign in a device': 'একটি ডিভাইসে সাইন ইন করুন',
+  'Approve this only if the code is on a screen in front of you. That device gets full access to {0}’s account until you sign out everywhere.': 'কোডটি আপনার সামনের কোনো স্ক্রিনে থাকলেই কেবল এটি অনুমোদন করুন। আপনি সব জায়গা থেকে সাইন আউট না করা পর্যন্ত ওই ডিভাইস {0}-এর অ্যাকাউন্টে পূর্ণ অ্যাক্সেস পাবে।',
+  'This request came from a different network than this browser.': 'এই অনুরোধ এসেছে এই ব্রাউজারের চেয়ে আলাদা নেটওয়ার্ক থেকে।',
+  'Approve': 'অনুমোদন করুন',
+  'Deny': 'প্রত্যাখ্যান করুন',
+  'The device is signing in now.': 'ডিভাইসটি এখন সাইন ইন করছে।',
+  'Sign in first, then open the link again.': 'আগে সাইন ইন করুন, তারপর লিঙ্কটি আবার খুলুন।',
+  'Signing in a TV? Enter the code it shows.': 'টিভিতে সাইন ইন করছেন? সেটি যে কোড দেখাচ্ছে তা লিখুন।',
+  'That code didn’t work. Check it on the TV, or get a new one there.': 'ওই কোডটি কাজ করেনি। টিভিতে দেখে নিন, অথবা সেখান থেকে নতুন একটি নিন।',
 }

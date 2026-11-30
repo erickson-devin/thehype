@@ -2247,4 +2247,13 @@ export default {
   'Room Speakers (Advanced)': 'Колонки в кімнаті (розширено)',
   'Phone / Headphone Audio': 'Звук на телефоні / в навушниках',
   'OK Resume · ▶ Skip · ▼ More · Back End': 'OK Продовжити · ▶ Пропустити · ▼ Ще · Назад Завершити',
+  'Sign in a device': 'Вхід на пристрої',
+  'Approve this only if the code is on a screen in front of you. That device gets full access to {0}’s account until you sign out everywhere.': 'Підтверджуй, лише якщо код показано на екрані прямо перед тобою. Цей пристрій отримає повний доступ до облікового запису {0}, доки ти не вийдеш скрізь.',
+  'This request came from a different network than this browser.': 'Цей запит надійшов з іншої мережі, ніж цей браузер.',
+  'Approve': 'Підтвердити',
+  'Deny': 'Відхилити',
+  'The device is signing in now.': 'Пристрій входить просто зараз.',
+  'Sign in first, then open the link again.': 'Спершу увійди, потім знову відкрий посилання.',
+  'Signing in a TV? Enter the code it shows.': 'Входиш на телевізорі? Введи код, який він показує.',
+  'That code didn’t work. Check it on the TV, or get a new one there.': 'Цей код не підійшов. Перевір його на телевізорі або отримай там новий.',
 }

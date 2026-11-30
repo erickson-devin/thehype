@@ -2261,4 +2261,13 @@ export default {
   'Room Speakers (Advanced)': 'ลำโพงในห้อง (ขั้นสูง)',
   'Phone / Headphone Audio': 'เสียงจากโทรศัพท์ / หูฟัง',
   'OK Resume · ▶ Skip · ▼ More · Back End': 'OK เล่นต่อ · ▶ ข้าม · ▼ เพิ่มเติม · ย้อนกลับ จบ',
+  'Sign in a device': 'ลงชื่อเข้าใช้อุปกรณ์',
+  'Approve this only if the code is on a screen in front of you. That device gets full access to {0}’s account until you sign out everywhere.': 'อนุมัติก็ต่อเมื่อรหัสอยู่บนหน้าจอตรงหน้าคุณเท่านั้น อุปกรณ์นั้นจะเข้าถึงบัญชีของ {0} ได้เต็มที่จนกว่าคุณจะออกจากระบบทุกที่',
+  'This request came from a different network than this browser.': 'คำขอนี้มาจากเครือข่ายที่ต่างจากเบราว์เซอร์นี้',
+  'Approve': 'อนุมัติ',
+  'Deny': 'ปฏิเสธ',
+  'The device is signing in now.': 'อุปกรณ์กำลังลงชื่อเข้าใช้',
+  'Sign in first, then open the link again.': 'ลงชื่อเข้าใช้ก่อน แล้วเปิดลิงก์อีกครั้ง',
+  'Signing in a TV? Enter the code it shows.': 'กำลังลงชื่อเข้าใช้ทีวีอยู่ใช่ไหม ใส่รหัสที่ทีวีแสดง',
+  'That code didn’t work. Check it on the TV, or get a new one there.': 'รหัสนั้นใช้ไม่ได้ ตรวจสอบบนทีวี หรือขอรหัสใหม่จากที่นั่น',
 }

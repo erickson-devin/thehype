@@ -2250,4 +2250,13 @@ export default {
   'Room Speakers (Advanced)': '室内扬声器（高级）',
   'Phone / Headphone Audio': '手机／耳机音频',
   'OK Resume · ▶ Skip · ▼ More · Back End': 'OK 继续 · ▶ 跳过 · ▼ 更多 · 返回 结束',
+  'Sign in a device': '登录设备',
+  'Approve this only if the code is on a screen in front of you. That device gets full access to {0}’s account until you sign out everywhere.': '只有当代码显示在你面前的屏幕上时才批准。该设备将拥有 {0} 账户的完全访问权限，直到你在所有设备上退出登录。',
+  'This request came from a different network than this browser.': '此请求来自与当前浏览器不同的网络。',
+  'Approve': '批准',
+  'Deny': '拒绝',
+  'The device is signing in now.': '设备正在登录。',
+  'Sign in first, then open the link again.': '请先登录，然后再次打开链接。',
+  'Signing in a TV? Enter the code it shows.': '要登录电视吗？请输入电视上显示的代码。',
+  'That code didn’t work. Check it on the TV, or get a new one there.': '该代码无效。请在电视上核对，或在电视上获取新的代码。',
 }

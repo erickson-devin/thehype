@@ -2250,4 +2250,13 @@ export default {
   'Room Speakers (Advanced)': 'Casse della stanza (avanzato)',
   'Phone / Headphone Audio': 'Audio telefono / cuffie',
   'OK Resume · ▶ Skip · ▼ More · Back End': 'OK Riprendi · ▶ Salta · ▼ Altro · Indietro Termina',
+  'Sign in a device': 'Accedi su un dispositivo',
+  'Approve this only if the code is on a screen in front of you. That device gets full access to {0}’s account until you sign out everywhere.': 'Approva solo se il codice è su uno schermo davanti a te. Quel dispositivo avrà accesso completo all’account di {0} finché non esci ovunque.',
+  'This request came from a different network than this browser.': 'Questa richiesta proviene da una rete diversa da quella di questo browser.',
+  'Approve': 'Approva',
+  'Deny': 'Rifiuta',
+  'The device is signing in now.': 'Il dispositivo sta accedendo ora.',
+  'Sign in first, then open the link again.': 'Accedi prima, poi riapri il link.',
+  'Signing in a TV? Enter the code it shows.': 'Stai collegando una TV? Inserisci il codice che mostra.',
+  'That code didn’t work. Check it on the TV, or get a new one there.': 'Quel codice non ha funzionato. Controllalo sulla TV o ottienine uno nuovo lì.',
 }
