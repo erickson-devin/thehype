@@ -17,6 +17,7 @@ import { installViewportGuard } from './lib/viewport-guard.js'
 import { installChipDrag } from './lib/hchips.js'
 import { syncPushSubscription } from './lib/push.js'
 import { MOBILE } from './lib/mobile.js'
+import { pickPageFocus } from './lib/tv-focus.js'
 import { detectTv, applyTvMode } from './lib/tv.js'
 import { primeSpeech } from './lib/interval-audio.js'
 import { isAutoRoutine } from './lib/interval-plan.js'
@@ -100,6 +101,25 @@ function Shell() {
     tvLanded.current = true
     if (loc.pathname === '/' || loc.pathname === '/home') navigate('/tv', { replace: true })
   }, [tv, loc.pathname, navigate])
+  // TV: a screen that does not focus itself (onboarding, sign-in, Settings…) would leave the first
+  // remote press to only land focus and OK to do nothing. Child effects run first, so one that
+  // focuses itself wins; Login/Onboarding swap in without a path change, hence the flags as deps.
+  const authedNow = !!(user || isGuest)
+  useEffect(() => {
+    if (!tv) return
+    const settle = () => {
+      const a = document.activeElement
+      if (a && a !== document.body && a.isConnected) return
+      const modal = document.getElementById('modal-root')
+      if (modal && modal.childElementCount) return
+      const el = pickPageFocus(document.getElementById('app'))
+      if (!el) return
+      try { el.focus({ preventScroll: true }); el.scrollIntoView?.({ block: 'nearest' }) } catch (e) { /* not focusable */ }
+    }
+    const frame = window.requestAnimationFrame(settle)
+    const retry = setTimeout(settle, 300)
+    return () => { window.cancelAnimationFrame(frame); clearTimeout(retry) }
+  }, [tv, loc.pathname, authedNow, needsMobileOnboarding])
   const langV = useLang()   // re-renders the whole shell when the language (pack) changes
   useEffect(() => { setNav(navigate) }, [navigate])
   const lastEditPath = useRef(loc.pathname)

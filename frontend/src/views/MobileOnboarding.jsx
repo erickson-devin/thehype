@@ -90,7 +90,12 @@ export function ConnectSheet({ close, initialUrl = '', again = false }) {
   const [error, setError] = useState('')
   const ref = useRef(null)
   const codeRef = useRef(null)
-  useEffect(() => { setTimeout(() => (start ? codeRef : ref).current?.focus(), 250) }, [])
+  // Not on a TV: it races the sheet's own focus and pops the TV keyboard open.
+  useEffect(() => {
+    if (useUI.getState().tv) return
+    const id = setTimeout(() => (start ? codeRef : ref).current?.focus(), 250)
+    return () => clearTimeout(id)
+  }, [])
   const go = async () => {
     if (!url.trim() || !code.trim()) { useUI.getState().toast(t('Enter your server address and the code')); return }
     setBusy(true)
@@ -131,7 +136,7 @@ export default function MobileOnboarding() {
   // On a TV typing is slow: connecting to the server is the way in, and the local mode is the aside.
   const tv = useUI(s => !!s.tv)
   const localBtn = primary => <Button variant={primary ? 'primary' : undefined} icon="lock" onClick={() => chooseLocalMode()}>{t('Use on this device')}</Button>
-  const connectBtn = primary => <Button variant={primary ? 'primary' : undefined} icon="cloud" onClick={() => useUI.getState().openSheet(close => <ConnectSheet close={close} />)}>{t('Connect to my server')}</Button>
+  const connectBtn = primary => <Button variant={primary ? 'primary' : undefined} icon="cloud" data-autofocus onClick={() => useUI.getState().openSheet(close => <ConnectSheet close={close} />)}>{t('Connect to my server')}</Button>
   const wrap = { display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: '78vh', textAlign: 'center' }
   return (
     <div className="narrow" style={wrap}>
