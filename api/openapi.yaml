@@ -676,12 +676,12 @@ paths:
                   interval: { type: integer, description: Seconds to wait between claims. }
               example: { code: "K7WQ2MZP", secret: "q3…", url: "https://gym.example.com/?pair=K7WQ2MZP", expiresIn: 600, interval: 5 }
         '429':
-          description: Too many requests from this address (`code: locked`, with `Retry-After`).
+          description: "Too many requests from this address (`code: locked`, with `Retry-After`)."
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '503':
-          description: Too many requests are pending (`code: busy`, `Retry-After: 60`).
+          description: "Too many requests are pending (`code: busy`, `Retry-After: 60`)."
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -774,7 +774,7 @@ paths:
               example: { error: "invalid or expired code", code: "pair-invalid" }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429':
-          description: Paused after repeated wrong codes (`code: locked`).
+          description: "Paused after repeated wrong codes (`code: locked`)."
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -811,7 +811,7 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429':
-          description: Paused after repeated wrong codes (`code: locked`).
+          description: "Paused after repeated wrong codes (`code: locked`)."
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -846,7 +846,7 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429':
-          description: Paused after repeated wrong codes (`code: locked`).
+          description: "Paused after repeated wrong codes (`code: locked`)."
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
