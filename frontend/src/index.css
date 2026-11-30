@@ -934,7 +934,8 @@ body.chips-dragging *{cursor:inherit}
    from the sofa, and the page keeps clear of the overscan edge. */
 html[data-tv] :focus{outline:3px solid var(--acc);outline-offset:3px;box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 30%,transparent)}
 html[data-tv] [data-dpad-owner]:focus{outline:none;box-shadow:none}
-html[data-tv] .tv-page{padding:27px 48px}
+/* overscan margins, centered dialogs and the full-width #app: see the TV ten-foot layout block after the desktop media query */
+html[data-tv] .tv-page{padding:0}
 html[data-tv] .tv-item{display:flex;align-items:center;gap:16px;width:100%;font-size:22px;padding:18px 20px;border-radius:var(--r-lg);text-align:start}
 html[data-tv] .tv-item:focus{transform:scale(1.03)}
 html[data-tv] .tv-head{display:flex;align-items:center;gap:16px;margin-bottom:24px}
@@ -947,7 +948,7 @@ html[data-tv] .tv-tag{font-size:14px;padding:4px 10px;border-radius:999px;backgr
 html[data-tv] .tv-empty{opacity:.65;font-size:20px;padding:32px 0}
 html[data-tv] .tv-foot{display:flex;gap:12px;margin-top:32px}
 html[data-tv] .tv-foot .tv-item{width:auto;font-size:20px}
-html[data-tv] .ip-tv{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center;padding:27px 48px}
+html[data-tv] .ip-tv{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center;padding:0}
 html[data-tv] .ip-tv .ip-media .exmedia img,html[data-tv] .ip-tv .ip-media .exmedia video{height:58vh}
 html[data-tv] .ip-tv .ip-count{font-size:min(26vh,220px)}
 html[data-tv] .ip-tv .ip-paused:not(:empty){display:inline-block;margin-top:16px;padding:6px 20px;border:2px solid var(--label);border-radius:999px;font-size:22px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
@@ -1975,6 +1976,33 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
   .exmedia img,.exmedia video{height:380px}
   .hm-wrap{display:flex;flex-direction:column;align-items:center}
 }
+
+/* ----------------------------------------------------- TV ten-foot layout --- */
+/* After the desktop block on purpose: equal specificity, so these win there too (a TV can report
+   >=1000px). Overscan rides the existing --sat/--sab/--pad variables, which already feed #app,
+   the connection bar, sticky headers, the timer, the toast and every sheet cap; native insets
+   still win when larger. #app now supplies the page margin, so .tv-page and .ip-tv add none. */
+html[data-tv]{
+  --sat:max(27px,var(--native-sat,0px));   /* no env(): a TV reports no cutout, and android-system-bars.test.js allows it only on :root */
+  --sab:max(27px,var(--native-sab,0px));
+  --pad:48px;
+}
+html[data-tv] #app{max-width:none}
+html[data-tv] #timer{inset-inline-start:var(--pad);inset-inline-end:var(--pad);margin-left:0;width:auto}
+html[data-tv] body.no-tabbar #timer{bottom:var(--sab);padding-bottom:10px;border-radius:var(--r-xl)}
+/* dialogs: centered, not bottom sheets. The individual `translate` property keeps the swipe
+   drag's inline transform (components/Modals.jsx) composing instead of fighting. */
+html[data-tv] #modal-root .sheet{
+  top:50%;bottom:auto;left:50%;right:auto;margin:0;translate:-50% -50%;
+  width:min(640px,80vw);
+  max-height:min(85vh,calc(100dvh - 2*var(--sat) - var(--native-kb,0px)),calc(var(--picker-visual-height,100vh) - 2*var(--sat)));
+  border-radius:var(--r-xl);padding:24px 28px;scroll-padding-block:24px;
+  animation:tvpop .22s var(--ease);
+}
+html[data-tv][data-native-kb] #modal-root .sheet{top:calc((100% - var(--native-kb,0px)) / 2)}
+html[data-tv] #modal-root .sheet .grab{display:none}
+html[data-tv] #modal-root .center{width:min(480px,80vw)}
+@keyframes tvpop{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
 
 /* ------------------------------------------------------- gym check-in -- */
 /* Mobile-only feature (views/CheckIn.jsx): saved membership codes shown as QR, swiped
