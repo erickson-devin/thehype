@@ -2263,4 +2263,7 @@ export default {
   'Sign in first, then open the link again.': 'Сначала войди в аккаунт, затем снова открой ссылку.',
   'Signing in a TV? Enter the code it shows.': 'Входишь на телевизоре? Введи код, который он показывает.',
   'That code didn’t work. Check it on the TV, or get a new one there.': 'Этот код не подошёл. Проверь его на телевизоре или получи там новый.',
+  'Scan this with a phone that is signed in to your Hype server and approve it there. Or enter the code under Settings → Account → Pair the mobile app.': 'Отсканируйте это телефоном, на котором выполнен вход на ваш сервер Hype, и подтвердите вход там. Или введите код в разделе Настройки → Аккаунт → Сопряжение мобильного приложения.',
+  'Waiting for approval…': 'Ожидание подтверждения…',
+  'Enter a code instead': 'Ввести код вместо этого',
 }

@@ -75,6 +75,14 @@ choose **Approve** or **Deny**. Approving gives that device full access to your 
 sign out everywhere, so only approve a code you can see on a screen in front of you. If you are
 not signed in when you open the QR link, sign in first; the approval then opens by itself.
 
+On an Android TV the connect screen starts this way. Enter your server's address once (or build
+with `VITE_DEFAULT_SERVER`, and it asks nothing), and the TV shows a QR and an 8-character code.
+Scan the QR with a phone that is signed in to your server and approve it there; the TV signs
+itself in a few seconds later. A code lasts 10 minutes, and the TV asks for a fresh one by itself
+a few times before it stops and offers **Try again**. **Enter a code instead** on the TV switches to
+the typed-code form above, which still works the same way, and is also where a server that is too
+old for QR pairing lands.
+
 ### A server behind Cloudflare Access
 
 If your server sits behind [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/)

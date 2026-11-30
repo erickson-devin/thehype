@@ -2259,4 +2259,7 @@ export default {
   'Sign in first, then open the link again.': 'Önce oturum aç, sonra bağlantıyı yeniden aç.',
   'Signing in a TV? Enter the code it shows.': 'Bir TV’de mi oturum açıyorsun? Gösterdiği kodu gir.',
   'That code didn’t work. Check it on the TV, or get a new one there.': 'Bu kod işe yaramadı. TV’de kontrol et ya da oradan yeni bir tane al.',
+  'Scan this with a phone that is signed in to your Hype server and approve it there. Or enter the code under Settings → Account → Pair the mobile app.': 'Bunu Hype sunucunda oturum açmış bir telefonla tara ve orada onayla. Ya da kodu Ayarlar → Hesap → Mobil uygulamayı eşleştir altında gir.',
+  'Waiting for approval…': 'Onay bekleniyor…',
+  'Enter a code instead': 'Bunun yerine kod gir',
 }

@@ -2259,4 +2259,7 @@ export default {
   'Sign in first, then open the link again.': 'पहले साइन इन करें, फिर लिंक दोबारा खोलें।',
   'Signing in a TV? Enter the code it shows.': 'टीवी में साइन इन कर रहे हैं? वह जो कोड दिखा रहा है, उसे डालें।',
   'That code didn’t work. Check it on the TV, or get a new one there.': 'वह कोड काम नहीं आया। उसे टीवी पर जाँचें या वहाँ से नया कोड लें।',
+  'Scan this with a phone that is signed in to your Hype server and approve it there. Or enter the code under Settings → Account → Pair the mobile app.': 'इसे ऐसे फ़ोन से स्कैन करें जो आपके Hype सर्वर पर साइन इन है और वहीं मंज़ूर करें। या सेटिंग्स → खाता → मोबाइल ऐप पेयर करें में दिया कोड डालें।',
+  'Waiting for approval…': 'मंज़ूरी का इंतज़ार है…',
+  'Enter a code instead': 'इसके बजाय कोड डालें',
 }

@@ -280,6 +280,26 @@ describe('a phone an earlier version already unpaired', () => {
     expect(readFile('opengym-remote.json')).toMatchObject({ mode: 'remote', base: BASE, token: 'TOKEN-NEW' })
   })
 
+  it('a QR the phone approved ends in the same state as a typed code (connectWithPairing)', async () => {
+    zombiePhone(week())
+    const useStore = await freshStore()
+    await useStore.getState().boot()
+    const srv = serverWith(SERVER_STATE)
+    const ask = vi.fn(async () => false)
+
+    await import('@capacitor/filesystem')   // settle the mock before the first write: there is no redeem request to wait on here
+    await useStore.getState().connectWithPairing('gym.example.com', { token: 'TOKEN-QR', user: USER }, ask)
+
+    expect(ask).not.toHaveBeenCalled()
+    expect(ids(useStore.getState().S.workouts)).toEqual(['w1', 'w-week'])
+    expect(ids(srv.doc.workouts)).toEqual(['w1', 'w-week'])
+    expect(useStore.getState().sync).toMatchObject({ status: 'ok', server: BASE })
+    expect(useStore.getState().needsMobileOnboarding).toBe(false)
+    expect(readFile('opengym-remote.json')).toMatchObject({ mode: 'remote', base: BASE, token: 'TOKEN-QR', user: USER })
+    expect(serverCalls().some(c => c.url.endsWith('/api/pair/redeem'))).toBe(false)
+    expect(serverCalls().find(c => c.url.endsWith('/api/data'))?.auth).toBe('Bearer TOKEN-QR')
+  })
+
   it('Disconnect does not wipe the week the server never saw', async () => {
     zombiePhone(week())
     const useStore = await freshStore()

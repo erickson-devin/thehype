@@ -2259,4 +2259,7 @@ export default {
   'Sign in first, then open the link again.': '请先登录，然后再次打开链接。',
   'Signing in a TV? Enter the code it shows.': '要登录电视吗？请输入电视上显示的代码。',
   'That code didn’t work. Check it on the TV, or get a new one there.': '该代码无效。请在电视上核对，或在电视上获取新的代码。',
+  'Scan this with a phone that is signed in to your Hype server and approve it there. Or enter the code under Settings → Account → Pair the mobile app.': '请用已登录你的 Hype 服务器的手机扫描此二维码，并在手机上批准。或在“设置 → 账号 → 配对手机应用”中输入代码。',
+  'Waiting for approval…': '等待批准中…',
+  'Enter a code instead': '改为输入代码',
 }

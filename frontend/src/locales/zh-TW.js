@@ -2252,4 +2252,7 @@ export default {
   'Sign in first, then open the link again.': '請先登入，然後再次開啟連結。',
   'Signing in a TV? Enter the code it shows.': '要登入電視嗎？請輸入電視上顯示的代碼。',
   'That code didn’t work. Check it on the TV, or get a new one there.': '該代碼無效。請在電視上確認，或在電視上取得新的代碼。',
+  'Scan this with a phone that is signed in to your Hype server and approve it there. Or enter the code under Settings → Account → Pair the mobile app.': '請用已登入你的 Hype 伺服器的手機掃描此代碼，並在手機上核准。或到「設定 → 帳號 → 配對手機 App」輸入代碼。',
+  'Waiting for approval…': '等待核准中…',
+  'Enter a code instead': '改為輸入代碼',
 }

@@ -2005,6 +2005,9 @@ html[data-tv][data-native-kb] #modal-root .sheet{top:calc((100% - var(--native-k
 html[data-tv] #modal-root .sheet .grab{display:none}
 html[data-tv] #modal-root .center{width:min(480px,80vw)}
 @keyframes tvpop{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
+/* QR pairing (MobileOnboarding ConnectSheet): the QR beside the text, so all of it stays on screen */
+html[data-tv] .pair-qr{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+html[data-tv] .pair-qr-side > .muted:first-child{margin-top:0}
 
 /* the tab bar becomes a left rail (spatial nav keeps Up/Down inside it or inside the page);
    #app, the rest timer and the rail itself all read --tv-rail */

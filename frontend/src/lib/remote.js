@@ -6,7 +6,7 @@
 // server's RP_ID), so auth here is a short one-time code redeemed from an already signed-in
 // browser tab (Settings → "Pair the mobile app") for a bearer token — see api/server.js's
 // /api/pair/create + /api/pair/redeem.
-import { pairRedeem, setRemoteAuth } from './api.js'
+import { pairRedeem, pairRequest, setRemoteAuth } from './api.js'
 import { setMusicBase } from './music-dom.js'
 import { loadRemoteFile, saveRemoteFile } from './mobile.js'
 import { clearCfAccess } from './cf-access.js'
@@ -55,14 +55,26 @@ export async function renewToken(remote, token) {
   await saveRemoteFile({ ...remote, token })
 }
 
-// Redeems the pairing code, wires api.js at the resolved base, and persists the connection so
-// boot() can restore it on the next launch.
-export async function connect(rawUrl, code) {
-  const base = normalizeServerUrl(rawUrl)
-  if (!base) throw new Error('Enter a valid server address')
-  const { token, user } = await pairRedeem(base, String(code || '').trim())
+// Wires api.js at the paired base and persists the connection so boot() can restore it on the
+// next launch. Shared by the typed code (connect) and the QR a phone approved (connectWithPairing).
+export async function adoptPairing(base, { token, user }) {
   setRemoteAuth(base, token)
   setMusicBase(base)
   await saveRemoteFile({ mode: 'remote', base, token, user })
   return user
+}
+
+// Redeems the pairing code, then adopts the pairing.
+export async function connect(rawUrl, code) {
+  const base = normalizeServerUrl(rawUrl)
+  if (!base) throw new Error('Enter a valid server address')
+  return adoptPairing(base, await pairRedeem(base, String(code || '').trim()))
+}
+
+// The other way round: this device asks the server for a code to show as a QR, and a phone that
+// is signed in approves it (lib/pair-poll.js collects). Resolves { base, code, secret, url, ... }.
+export async function startQrPairing(rawUrl, name) {
+  const base = normalizeServerUrl(rawUrl)
+  if (!base) throw new Error('Enter a valid server address')
+  return { base, ...(await pairRequest(base, name)) }
 }

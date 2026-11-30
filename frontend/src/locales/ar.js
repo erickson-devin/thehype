@@ -2314,4 +2314,7 @@ export default {
   'Sign in first, then open the link again.': 'سجّل الدخول أولًا، ثم افتح الرابط مرة أخرى.',
   'Signing in a TV? Enter the code it shows.': 'تسجّل الدخول على تلفزيون؟ أدخل الرمز الذي يعرضه.',
   'That code didn’t work. Check it on the TV, or get a new one there.': 'لم يعمل هذا الرمز. تحقق منه على التلفزيون أو احصل على رمز جديد هناك.',
+  'Scan this with a phone that is signed in to your Hype server and approve it there. Or enter the code under Settings → Account → Pair the mobile app.': 'امسح هذا الرمز بهاتف مسجَّل الدخول إلى خادم Hype الخاص بك ووافق عليه هناك. أو أدخل الرمز من الإعدادات ← الحساب ← إقران تطبيق الجوال.',
+  'Waiting for approval…': 'في انتظار الموافقة…',
+  'Enter a code instead': 'أدخل رمزًا بدلًا من ذلك',
 }

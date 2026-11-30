@@ -20,7 +20,7 @@ import { saveWorkoutEdit, deleteEditedWorkout } from '../lib/session-edit.js'
 import { appBase } from '../lib/app-base.js'
 import { setMusicBase } from '../lib/music-dom.js'
 import { linkTokenFromSearch, stripLinkFromUrl, pairCodeFromSearch, stripPairFromUrl } from '../lib/device-link.js'
-import { loadRemote, chooseLocal, forgetRemote, connect, normalizeServerUrl, renewToken } from '../lib/remote.js'
+import { loadRemote, chooseLocal, forgetRemote, connect, adoptPairing, normalizeServerUrl, renewToken } from '../lib/remote.js'
 import { loadCfAccess } from '../lib/cf-access.js'
 import { loadCoachDevice, saveCoachDevice, coachDeviceSettings } from '../lib/coach-device.js'
 import { RTL_LANGS } from '../lib/i18n-core.js'
@@ -340,6 +340,20 @@ export const useStore = create((set, get) => {
   let pairedBase = null    // mobile build: the address of the paired server, while there is one
   let fpOf = null          // the copy the stored fingerprint was last taken of (confirmed)
   let keeping = null       // phone: the file write of what keepForPrevious set aside, until it lands
+  // What follows a pairing, typed code or QR alike: the account, the address, the server's
+  // config and the merge of what this device kept.
+  const finishConnect = async (url, user, ask) => {
+    // The account first, the address after: a copy another account still owed is kept aside
+    // for it under the server it belongs to, not the one being paired.
+    get().setUser(user, { adopt: true })
+    if (keeping) { await keeping; keeping = null }
+    pairedBase = normalizeServerUrl(url)
+    setSync({ server: pairedBase })
+    await get().refreshConfig()   // what this server offers (the Coach, guest mode) — see boot()
+    await get().adoptProfile(ask)
+    await nativePersist(true)   // the file holds this account's copy before anything else can happen
+    set({ needsMobileOnboarding: false })
+  }
   let mirrorQ = Promise.resolve()   // phone: the file mirror's writes, one after the other (saveMirror)
   // The write of the saved copy this tab last read or made, and whose copy it was (joinSaved).
   let seenWid = (() => { try { return localStorage.getItem(WID_KEY) } catch { return null } })()
@@ -1791,16 +1805,12 @@ export const useStore = create((set, get) => {
     // account pairing again merges what the phone kept (adoptProfile).
     async connectToServer(url, code, ask) {
       const user = await connect(url, code)   // throws on a bad URL/expired code — caller shows it
-      // The account first, the address after: a copy another account still owed is kept aside
-      // for it under the server it belongs to, not the one being paired.
-      get().setUser(user, { adopt: true })
-      if (keeping) { await keeping; keeping = null }
-      pairedBase = normalizeServerUrl(url)
-      setSync({ server: pairedBase })
-      await get().refreshConfig()   // what this server offers (the Coach, guest mode) — see boot()
-      await get().adoptProfile(ask)
-      await nativePersist(true)   // the file holds this account's copy before anything else can happen
-      set({ needsMobileOnboarding: false })
+      await finishConnect(url, user, ask)
+    },
+    // A QR the phone approved (lib/pair-poll.js): the same state as a typed code from here on.
+    async connectWithPairing(url, pairing, ask) {
+      const user = await adoptPairing(normalizeServerUrl(url), pairing)
+      await finishConnect(url, user, ask)
     },
     // Leaves remote mode and drops back to local-only, the way signOut does: never with changes
     // the server has not seen, unless `force` keeps them aside first. Same result as signOut;

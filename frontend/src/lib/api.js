@@ -331,6 +331,49 @@ export async function pairRedeem(serverBase, code, { probeMs = PROBE_MS } = {}) 
   return data
 }
 
+// Reverse pairing, the device side (api/pair-requests.js): a TV with no keyboard asks the server
+// for a code, shows it as a QR, and a signed-in phone approves it. Both calls are anonymous and
+// go straight to the server being paired, like pairRedeem above: the Cloudflare Access token
+// only for its own server, never an Authorization header.
+async function pairCall(serverBase, path, payload, probeMs) {
+  try {
+    return await request(serverBase + path, {
+      method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, accessFor(serverBase)), body: JSON.stringify(payload)
+    }, TIMEOUT_GET_MS)
+  } catch (e) {
+    // The server answered (any status) or did not answer in time: that error says it already.
+    if (e && (e.status != null || e.code)) throw e
+    throw await whyUnreachable(serverBase, probeMs)
+  }
+}
+const badAnswer = () => failure(t('The server answered with something other than The Hype data.'), 'bad-response', 200)
+
+export async function pairRequest(serverBase, name, { probeMs = PROBE_MS } = {}) {
+  let data
+  try { data = await pairCall(serverBase, '/api/pair/request', name ? { name } : {}, probeMs) } catch (e) {
+    if (e && e.status != null && e.data && e.data.code) e.code = e.data.code
+    throw e
+  }
+  if (!data.code || !data.secret || !data.url) throw badAnswer()
+  return data
+}
+
+// Resolves {status:'pending'} while nobody has approved, {token, user} once (the server hands
+// them out one time). A refusal carries the server's code ('pair-denied', 'pair-invalid').
+export async function pairClaim(serverBase, code, secret, { probeMs = PROBE_MS } = {}) {
+  let data
+  try { data = await pairCall(serverBase, '/api/pair/claim', { code, secret }, probeMs) } catch (e) {
+    if (e && e.status != null && e.data && e.data.code) e.code = e.data.code
+    throw e
+  }
+  if (data.token || data.user) {
+    if (!data.token || !data.user) throw badAnswer()
+    return data
+  }
+  if (data.status === 'pending') return { status: 'pending' }
+  throw badAnswer()
+}
+
 const bufToB64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const b64uToBuf = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)).buffer
 

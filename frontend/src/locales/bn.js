@@ -2338,4 +2338,7 @@ export default {
   'Sign in first, then open the link again.': 'আগে সাইন ইন করুন, তারপর লিঙ্কটি আবার খুলুন।',
   'Signing in a TV? Enter the code it shows.': 'টিভিতে সাইন ইন করছেন? সেটি যে কোড দেখাচ্ছে তা লিখুন।',
   'That code didn’t work. Check it on the TV, or get a new one there.': 'ওই কোডটি কাজ করেনি। টিভিতে দেখে নিন, অথবা সেখান থেকে নতুন একটি নিন।',
+  'Scan this with a phone that is signed in to your Hype server and approve it there. Or enter the code under Settings → Account → Pair the mobile app.': 'আপনার Hype সার্ভারে সাইন ইন করা কোনো ফোন দিয়ে এটি স্ক্যান করুন এবং সেখানে অনুমোদন দিন। অথবা সেটিংস → অ্যাকাউন্ট → মোবাইল অ্যাপ পেয়ার করুন-এর অধীনে কোডটি লিখুন।',
+  'Waiting for approval…': 'অনুমোদনের অপেক্ষায়…',
+  'Enter a code instead': 'বদলে একটি কোড লিখুন',
 }

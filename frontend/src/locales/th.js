@@ -2270,4 +2270,7 @@ export default {
   'Sign in first, then open the link again.': 'ลงชื่อเข้าใช้ก่อน แล้วเปิดลิงก์อีกครั้ง',
   'Signing in a TV? Enter the code it shows.': 'กำลังลงชื่อเข้าใช้ทีวีอยู่ใช่ไหม ใส่รหัสที่ทีวีแสดง',
   'That code didn’t work. Check it on the TV, or get a new one there.': 'รหัสนั้นใช้ไม่ได้ ตรวจสอบบนทีวี หรือขอรหัสใหม่จากที่นั่น',
+  'Scan this with a phone that is signed in to your Hype server and approve it there. Or enter the code under Settings → Account → Pair the mobile app.': 'สแกนด้วยโทรศัพท์ที่ลงชื่อเข้าใช้เซิร์ฟเวอร์ Hype ของคุณอยู่ แล้วอนุมัติที่นั่น หรือใส่รหัสที่ ตั้งค่า → บัญชี → จับคู่แอปมือถือ',
+  'Waiting for approval…': 'กำลังรอการอนุมัติ…',
+  'Enter a code instead': 'ใส่รหัสแทน',
 }

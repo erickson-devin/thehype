@@ -7,7 +7,11 @@ import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
 import { Button } from '../components/ui.jsx'
 import { askAddDeviceData } from '../sheets.jsx'
-import { normalizeServerUrl, defaultServerUrl } from '../lib/remote.js'
+import { normalizeServerUrl, defaultServerUrl, startQrPairing } from '../lib/remote.js'
+import { pairClaim } from '../lib/api.js'
+import { pollClaim } from '../lib/pair-poll.js'
+import { deviceLabel, formatPairCode } from '../lib/device-link.js'
+import QrCanvas from '../components/QrCanvas.jsx'
 import { loadCfAccess, saveCfAccess } from '../lib/cf-access.js'
 import Logo from '../components/Logo.jsx'
 
@@ -75,27 +79,104 @@ export function CfAccessSheet({ close, server = '' }) {
   </>
 }
 
+const MAX_RENEWALS = 3
+
 // `again`: a phone whose server stopped accepting it (components/ServerSync.jsx pairAgain) — the
 // address it had is filled in when it still has one, so only the new code is left to type, and
 // the sheet says that what the phone kept is merged, not replaced.
 export function ConnectSheet({ close, initialUrl = '', again = false }) {
-  const { connectToServer } = useStore()
+  const { connectToServer, connectWithPairing } = useStore()
   // A build's own server address (lib/remote.js) fills the field when nothing else does.
   const start = initialUrl || defaultServerUrl()
+  const tv = !!useUI.getState().tv
   const [url, setUrl] = useState(start)
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   // Why the last try failed, under the fields: a toast is gone in two seconds, too soon to read
   // "the server was reached but refused the app's request" and act on it (#329).
   const [error, setError] = useState('')
+  // How to sign in: 'qr' (a TV shows a code and a signed-in phone approves it) or 'code' (type
+  // the one a browser shows). `qr` is null until a request is made, then { phase, req }:
+  // asking -> ready -> (connecting | expired | declined). An expired code is renewed by itself
+  // MAX_RENEWALS times, then asks.
+  const [mode, setMode] = useState(tv ? 'qr' : 'code')
+  const [qr, setQr] = useState(null)
   const ref = useRef(null)
   const codeRef = useRef(null)
+  const switchRef = useRef(null)
+  const retryRef = useRef(null)
+  const stopRef = useRef(null)
+  const gen = useRef(0)       // bumped whenever the QR flow is abandoned: a late answer is ignored
+  const renewals = useRef(0)
   // Not on a TV: it races the sheet's own focus and pops the TV keyboard open.
   useEffect(() => {
     if (useUI.getState().tv) return
     const id = setTimeout(() => (start ? codeRef : ref).current?.focus(), 250)
     return () => clearTimeout(id)
   }, [])
+
+  const cancelQr = () => { gen.current++; if (stopRef.current) stopRef.current(); stopRef.current = null }
+  useEffect(() => () => cancelQr(), [])
+
+  const failRequest = e => {
+    // The server's own message for a refusal it chose to make (locked, busy); anything else
+    // (an older server without the route, a bad answer) is just "could not connect".
+    const own = e && (e.status === 429 || e.status === 503) && e.message
+    setError(own || (e && e.status !== 404 && e.message) || t('Could not connect'))
+  }
+  const startQr = async () => {
+    cancelQr()
+    const me = gen.current
+    setError('')
+    setQr({ phase: 'asking' })
+    let req
+    try { req = await startQrPairing(url, tv ? 'Android TV' : deviceLabel()) } catch (e) {
+      if (me !== gen.current) return
+      setQr(null); setMode('code'); failRequest(e)
+      return
+    }
+    if (me !== gen.current) return
+    setQr({ phase: 'ready', req })
+    stopRef.current = pollClaim({
+      claim: () => pairClaim(req.base, req.code, req.secret),
+      intervalMs: (req.interval || 5) * 1000,
+      expiresInMs: (req.expiresIn || 600) * 1000,
+      onDone: async body => {
+        if (me !== gen.current) return
+        setQr({ phase: 'connecting', req })
+        try {
+          await connectWithPairing(req.base, body, askAddDeviceData)
+          if (me !== gen.current) return
+          close()
+          useUI.getState().toast(t('Signed in as {0}', body.user.name))
+        } catch (e) {
+          if (me !== gen.current) return
+          setQr(null); setMode('code'); setError(e.message || t('Could not connect'))
+        }
+      },
+      onExpired: () => {
+        if (me !== gen.current) return
+        if (renewals.current < MAX_RENEWALS) { renewals.current++; startQr() } else setQr({ phase: 'expired', req })
+      },
+      onDenied: () => { if (me === gen.current) setQr({ phase: 'denied', req }) }
+    })
+  }
+  const begin = () => {
+    if (!normalizeServerUrl(url)) { useUI.getState().toast(t('Enter your server address and the code')); return }
+    renewals.current = 0
+    startQr()
+  }
+  // A build that carries its server's address has nothing left to ask on a TV.
+  useEffect(() => { if (mode === 'qr' && normalizeServerUrl(url)) begin() }, [])
+  const toCode = () => { cancelQr(); setQr(null); setError(''); setMode('code') }
+  // The d-pad can only move from a control it has started on; never an input (it raises the keyboard).
+  const phase = qr && qr.phase
+  useEffect(() => {
+    if (!tv || mode !== 'qr') return
+    if (phase === 'ready') switchRef.current?.focus()
+    else if (phase === 'expired' || phase === 'denied') retryRef.current?.focus()
+  }, [tv, mode, phase])
+
   const go = async () => {
     if (!url.trim() || !code.trim()) { useUI.getState().toast(t('Enter your server address and the code')); return }
     setBusy(true)
@@ -104,26 +185,75 @@ export function ConnectSheet({ close, initialUrl = '', again = false }) {
     catch (e) { setError(e.message || t('Could not connect')) }
     finally { setBusy(false) }
   }
-  return <>
-    <h3>{again ? t('Pair again') : t('Connect to my server')}</h3>
-    <div className="muted small" style={{ marginBottom: 14 }}>
-      {again
-        ? t('Open Settings → Account → “Pair the mobile app” on your Hype site in a browser and enter the new code shown there. What this device kept is merged into your account.')
-        : t('Open Settings → Account → “Pair the mobile app” on the Hype site you’re already signed into, then enter its address and the code shown there.')}
-    </div>
+  const title = <h3>{again ? t('Pair again') : t('Connect to my server')}</h3>
+  const cfButton = <>
+    <div style={{ height: 10 }} />
+    <Button icon="key" onClick={() => openCfAccess(normalizeServerUrl(url) || '')} disabled={busy || phase === 'connecting'}>{t('Cloudflare Access')}</Button>
+  </>
+  const errorLine = error && <div className="small" role="alert" style={{ color: 'var(--red)', marginTop: 10, lineHeight: 1.45, overflowWrap: 'anywhere' }}>{error}</div>
+  const addressField = <>
     <input ref={ref} className="input" placeholder={t('Server address (e.g. gym.example.com)')} value={url}
       onChange={e => setUrl(e.target.value)} autoCapitalize="none" autoCorrect="off" inputMode="url" />
     {plainHttp(url) && <div className="dim small" role="note" style={{ marginTop: 8, lineHeight: 1.45 }}>
       {t('Plain http:// isn’t encrypted. Fine on your home network, but use https:// if your server is reachable from the internet.')}
     </div>}
+  </>
+
+  if (mode === 'qr') {
+    const req = qr && qr.req
+    return <>
+      {title}
+      {!qr && <>
+        {addressField}
+        {errorLine}
+        <div style={{ height: 12 }} />
+        <Button variant="primary" onClick={begin}>{t('Continue')}</Button>
+        {cfButton}
+        <div style={{ height: 10 }} />
+        <Button onClick={toCode}>{t('Enter a code instead')}</Button>
+      </>}
+      {qr && (qr.phase === 'asking' || qr.phase === 'ready' || qr.phase === 'connecting') && <div className="pair-qr">
+        {/* Two columns on a TV (index.css): the whole QR has to stay on a 960x540 screen to be scanned. */}
+        {req ? <div className="pair-qr-code" style={{ textAlign: 'center' }}>
+          <div style={{ display: 'inline-block', background: '#fff', padding: 10, borderRadius: 12 }}><QrCanvas value={req.url} size={220} /></div>
+          <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: '.14em', marginTop: 10 }}>{formatPairCode(req.code)}</div>
+          <div className="dim small" style={{ marginTop: 2 }}>{new URL(req.url).host}</div>
+        </div> : null}
+        <div className="pair-qr-side">
+          <div className="muted small" style={{ margin: '14px 0', lineHeight: 1.45 }}>
+            {t('Scan this with a phone that is signed in to your Hype server and approve it there. Or enter the code under Settings → Account → Pair the mobile app.')}
+          </div>
+          <div className="muted small" role="status" style={{ marginBottom: 12 }}>{qr.phase === 'connecting' ? t('Connecting…') : t('Waiting for approval…')}</div>
+          {errorLine}
+          <Button ref={switchRef} data-autofocus onClick={toCode} disabled={qr.phase === 'connecting'}>{t('Enter a code instead')}</Button>
+          {cfButton}
+        </div>
+      </div>}
+      {qr && (qr.phase === 'expired' || qr.phase === 'denied') && <>
+        <div className="muted" role="status" style={{ margin: '14px 0' }}>{qr.phase === 'denied' ? t('Declined') : t('This code has expired.')}</div>
+        <Button ref={retryRef} data-autofocus variant="primary" onClick={begin}>{t('Try again')}</Button>
+        <div style={{ height: 10 }} />
+        <Button onClick={toCode}>{t('Enter a code instead')}</Button>
+        {cfButton}
+      </>}
+    </>
+  }
+
+  return <>
+    {title}
+    <div className="muted small" style={{ marginBottom: 14 }}>
+      {again
+        ? t('Open Settings → Account → “Pair the mobile app” on your Hype site in a browser and enter the new code shown there. What this device kept is merged into your account.')
+        : t('Open Settings → Account → “Pair the mobile app” on the Hype site you’re already signed into, then enter its address and the code shown there.')}
+    </div>
+    {addressField}
     <div style={{ height: 10 }} />
     <input ref={codeRef} className="input" placeholder={t('Pairing code')} maxLength={8} value={code}
       onChange={e => setCode(e.target.value.toUpperCase())} style={{ letterSpacing: '.14em', fontWeight: 600, textAlign: 'center' }} />
-    {error && <div className="small" role="alert" style={{ color: 'var(--red)', marginTop: 10, lineHeight: 1.45, overflowWrap: 'anywhere' }}>{error}</div>}
+    {errorLine}
     <div style={{ height: 12 }} />
     <Button variant="primary" onClick={go} disabled={busy}>{busy ? t('Connecting…') : t('Connect')}</Button>
-    <div style={{ height: 10 }} />
-    <Button icon="key" onClick={() => openCfAccess(normalizeServerUrl(url) || '')} disabled={busy}>{t('Cloudflare Access')}</Button>
+    {cfButton}
   </>
 }
 

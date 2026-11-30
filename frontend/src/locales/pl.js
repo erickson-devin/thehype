@@ -2259,4 +2259,7 @@ export default {
   'Sign in first, then open the link again.': 'Najpierw się zaloguj, a potem otwórz link ponownie.',
   'Signing in a TV? Enter the code it shows.': 'Logujesz telewizor? Wpisz kod, który pokazuje.',
   'That code didn’t work. Check it on the TV, or get a new one there.': 'Ten kod nie zadziałał. Sprawdź go na telewizorze albo weź tam nowy.',
+  'Scan this with a phone that is signed in to your Hype server and approve it there. Or enter the code under Settings → Account → Pair the mobile app.': 'Zeskanuj to telefonem zalogowanym na Twój serwer Hype i zatwierdź tam. Albo wpisz kod w Ustawienia → Konto → Sparuj aplikację mobilną.',
+  'Waiting for approval…': 'Czekam na zatwierdzenie…',
+  'Enter a code instead': 'Wpisz kod zamiast tego',
 }

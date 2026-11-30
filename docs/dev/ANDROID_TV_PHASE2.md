@@ -224,6 +224,14 @@ Also openapi.yaml, api tests, logout-all cleanup, audit events. The TV still nee
 address first (`VITE_DEFAULT_SERVER` or typed once). Today's typed-code flow worked on the
 BRAVIA, so this is a convenience, not a blocker.
 
+**Status.** Done in three parts: the API (`/api/pair/request`, `claim`, `info`, `approve`, `deny`,
+in `api/pair-requests.js`), the approval sheet on the phone (`components/PairApprove.jsx`, opened
+from the QR's link or from Settings), and the TV screen (`ConnectSheet` in
+`views/MobileOnboarding.jsx`: QR mode by default on a TV, `lib/pair-poll.js` collecting,
+`connectWithPairing` in the store so the result matches a typed code). An older server without the
+route falls back to the typed form. Needs a check on the hardware: the QR scans from the couch,
+focus lands on "Enter a code instead", and the d-pad reaches Try again and Cloudflare Access.
+
 ---
 
 ## 8. Order and what moves where

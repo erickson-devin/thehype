@@ -1420,6 +1420,9 @@ export const PT_BR_OVERRIDES = {
   'Sign in first, then open the link again.': 'Entre primeiro e depois abra o link novamente.',
   'Signing in a TV? Enter the code it shows.': 'Entrando em uma TV? Digite o código que ela mostra.',
   'That code didn’t work. Check it on the TV, or get a new one there.': 'Esse código não funcionou. Confira na TV ou peça um novo lá.',
+  'Scan this with a phone that is signed in to your Hype server and approve it there. Or enter the code under Settings → Account → Pair the mobile app.': 'Escaneie isto com um celular conectado ao seu servidor Hype e aprove lá. Ou digite o código em Configurações → Conta → Parear o aplicativo.',
+  'Waiting for approval…': 'Aguardando aprovação…',
+  'Enter a code instead': 'Digitar um código em vez disso',
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

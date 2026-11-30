@@ -12,12 +12,13 @@ let root, host
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
   vi.useFakeTimers()
+  vi.stubEnv('VITE_DEFAULT_SERVER', '')   // a build's own address would start a QR request here
   _setLangState('en', null, null, null)
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
 })
-afterEach(() => { act(() => root.unmount()); host.remove(); useUI.setState({ tv: false }); vi.useRealTimers() })
+afterEach(() => { act(() => root.unmount()); host.remove(); useUI.setState({ tv: false }); vi.useRealTimers(); vi.unstubAllEnvs() })
 
 const open = () => {
   act(() => root.render(<ConnectSheet close={() => {}} />))

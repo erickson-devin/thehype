@@ -2262,4 +2262,7 @@ export default {
   'Sign in first, then open the link again.': 'Előbb jelentkezz be, aztán nyisd meg újra a linket.',
   'Signing in a TV? Enter the code it shows.': 'TV-t jelentkeztetsz be? Add meg a kódot, amit mutat.',
   'That code didn’t work. Check it on the TV, or get a new one there.': 'Ez a kód nem működött. Ellenőrizd a TV-n, vagy kérj ott újat.',
+  'Scan this with a phone that is signed in to your Hype server and approve it there. Or enter the code under Settings → Account → Pair the mobile app.': 'Olvasd be egy olyan telefonnal, amely be van jelentkezve a Hype-szerveredre, és hagyd jóvá ott. Vagy add meg a kódot a Beállítások → Fiók → Mobilalkalmazás párosítása alatt.',
+  'Waiting for approval…': 'Jóváhagyásra várunk…',
+  'Enter a code instead': 'Kód megadása helyette',
 }
